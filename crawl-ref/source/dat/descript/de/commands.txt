@@ -1,0 +1,421 @@
+%%%%
+CMD_REST
+
+Rasten und heilen
+%%%%
+CMD_REST verbose
+
+Rasten während sich deine Lebens- und Magiepunkte regenerieren. Die Rast wird
+unterbrochen, sobald ein feindseliges Monster in Sicht kommt. Falls Leben und
+Magie beide bereits voll sind, wartet das Rasten für 100 Runden.
+%%%%
+CMD_EXPLORE
+
+Die aktuelle Ebene automatisch erforschen
+%%%%
+CMD_EXPLORE verbose
+
+Erkundet automatisch die aktuelle Ebene, wobei brauchbare Gegenstände unterwegs
+aufgehoben werden. Die Erkundung stoppt, sobald ein feindseliges Monster in Sicht
+kommt oder du neue Gegenstände oder Kerkermerkmale findest.
+%%%%
+CMD_EXPLORE_NO_REST
+
+Erkunde automatisch die aktuelle Ebene ohne zuvor zu rasten
+%%%%
+CMD_EXPLORE_NO_REST verbose
+
+Erkundet automatisch die aktuelle Ebene und hebt unterwegs Gegenstände auf.
+Die Erkundung stoppt sobald ein feindliches Monster in Sicht kommt oder wenn du
+neue Gegenstände oder Merkmale entdeckst. Anders als CMD_EXPLORE behandelt dies
+explore_auto_rest so, als hätte es den Wert "false" und explore_auto_rest_status
+so, als wäre es leer.
+%%%%
+CMD_IGNORE_INVISIBLE
+
+Unterdrückt vorübergehend Warnungen bezüglich des Ausruhens, wenn sich
+unsichtbare Kreaturen möglicherweise in der Nähe befinden.
+%%%%
+CMD_IGNORE_INVISIBLE verbose
+
+Löscht alle aktuellen Erinnerungen an unsichtbare Kreaturen in der Nähe, sodass
+Rasten und automatisches Erkundunen in den seltenen Fällen funktionieren, in
+denen der Spieler feststellen kann, dass er in Sicherheit ist, die
+Benutzeroberfläche dies jedoch nicht kann (z. B. nachdem eine Tür vor einem
+Monster geschlossen wurde, das diese nicht öffnen kann).
+%%%%
+CMD_INTERLEVEL_TRAVEL
+
+Zu entfernten Ebenen reisen
+%%%%
+CMD_INTERLEVEL_TRAVEL verbose
+
+Reist automatisch zu einer ausgewählten Ebene oder einem Zweig. Die Reise wird
+durch Monster, die in Sicht kommen, unterbrochen.
+%%%%
+CMD_USE_ABILITY
+
+Göttliche, angeborene oder evozierbare Fähigkeiten anwenden
+%%%%
+CMD_SEARCH_STASHES
+
+Nach Gegenständen/Merkmalen suchen
+%%%%
+CMD_SEARCH_STASHES verbose
+
+Sucht nach Gegenständen oder Merkmalen, die du woanders gesehen hast und
+ermöglicht dir, zu ihrem Standort zu reisen.
+%%%%
+CMD_REPLAY_MESSAGES
+
+Letzte Meldungen erneut lesen
+%%%%
+CMD_RESISTS_SCREEN
+
+Charakterübersicht anzeigen
+%%%%
+CMD_RESISTS_SCREEN verbose
+
+Zeigt einen Überblick deiner aktuellen Resistenzen, Fähigkeiten, Ausrüstungsgegenstände
+und Attribute an.
+%%%%
+CMD_DISPLAY_OVERMAP
+
+Die Kerker-Übersicht zeigen
+%%%%
+CMD_DISPLAY_OVERMAP verbose
+
+Zeigt eine Übersicht über die Standorte von Zweigen, entdeckten Altären,
+Läden und Level-Anmerkungen an.
+%%%%
+CMD_DISPLAY_RELIGION
+
+Religiösen Status anzeigen
+%%%%
+CMD_DISPLAY_RELIGION verbose
+
+Zeigt, was deinem Gott ge- und missfällt, dein Betragen und deinen religiösen
+Stand sowie göttliche Fähigkeiten.
+%%%%
+CMD_DISPLAY_MUTATIONS
+
+Mutationen anzeigen
+%%%%
+CMD_DISPLAY_SKILLS
+
+Fertigkeiten verwalten
+%%%%
+CMD_DISPLAY_CHARACTER_STATUS
+
+Charakterstatus anzeigen
+%%%%
+CMD_DISPLAY_CHARACTER_STATUS verbose
+
+Zeigt Details an, zu deinem aktuellen Bewegungstempo, Angriffstempo, deiner
+Heimlichheit, Magieresistenz und zu allen derzeit aktiven Verzauberungen
+oder Statuseffekten.
+%%%%
+CMD_DISPLAY_KNOWN_OBJECTS
+
+Entdeckte Gegenstands-Typen auflisten
+%%%%
+CMD_SAVE_GAME_NOW
+
+Spiel speichern und verlassen
+%%%%
+CMD_SAVE_GAME_NOW verbose
+
+Speichert und verlässt das Spiel. Sobald du das Spiel fortsetzt,
+wird die Speicherdatei wieder gelöscht.
+%%%%
+CMD_EDIT_PLAYER_TILE
+
+Das Aussehen der Spielfigur verändern
+%%%%
+CMD_EDIT_PLAYER_TILE verbose
+
+Erlaubt dir, die Ausrüstung und die Spezies der angezeigten Spielfigur zu verändern.
+%%%%
+CMD_DISPLAY_COMMANDS
+
+Spielhilfe
+%%%%
+CMD_DISPLAY_COMMANDS verbose
+
+Zeigt eine Liste der Kommandos an.
+%%%%
+CMD_SHOW_CHARACTER_DUMP
+
+Dump des Fortschritts deines Charakters erzeugen und anzeigen
+%%%%
+CMD_SHOW_CHARACTER_DUMP verbose
+
+Speichert detaillierte Informationen über den Charakter in der Datei
+'playername.txt' im Verzeichnis 'morgue' und zeigt die Datei im Spiel an. Das
+umfasst die grundlegenden Attribute, Ausrüstung, Zaubersprüche, Fertigkeiten,
+Notizen, etc.
+%%%%
+CMD_CHARACTER_DUMP
+
+Dump des Fortschritts deines Charakters erzeugen
+%%%%
+CMD_CHARACTER_DUMP verbose
+
+Speichert detaillierte Informationen über den Charakter in der Datei
+'playername.txt' im Verzeichnis 'morgue', die du dir jederzeit ansehen kannst. Das
+umfasst die grundlegenden Attribute, Ausrüstung, Zaubersprüche, Fertigkeiten,
+Notizen, etc.
+%%%%
+CMD_AUTOFIGHT
+
+Das am nächsten stehende Monster bekämpfen
+%%%%
+CMD_AUTOFIGHT verbose
+
+Bewegt sich auf das am nächsten stehende Monster zu, oder greift ein Monster auf einem
+benachbarten Feld mit deiner ausgerüsteten Waffe an.
+%%%%
+CMD_AUTOFIGHT_NOMOVE
+
+Ein benachbartes Monster bekämpfen
+%%%%
+CMD_AUTOFIGHT_NOMOVE verbose
+
+Greift ein Monster auf einem benachbarten Feld mit deiner ausgerüsteten Waffe an.
+%%%%
+CMD_WAIT
+
+Eine Runde warten
+%%%%
+CMD_WAIT verbose
+
+Verbringt eine einzige Runde mit Warte und Rasten.
+%%%%
+CMD_SAFE_WAIT
+
+Eine Runde warten, falls es sicher ist
+%%%%
+CMD_SAFE_WAIT verbose
+
+Verbringt eine einzige Runde mit Warte und Rasten, aber nur, wenn keine
+feindlichen Monster in Sicht sind.
+%%%%
+CMD_DISPLAY_INVENTORY
+
+Den Inhalt deines Inventars anzeigen
+%%%%
+CMD_DISPLAY_INVENTORY verbose
+
+Zeigt den Inhalt deines Inventars an.
+%%%%
+CMD_CAST_SPELL
+
+Zaubern
+%%%%
+CMD_CAST_SPELL verbose
+
+Wirkt einen Zauberspruch.
+%%%%
+CMD_MEMORISE_SPELL
+
+Zauberspruch auswendig lernen
+%%%%
+CMD_MEMORISE_SPELL verbose
+
+Lernt einen ausgewählten Spruch aus deiner Zauber-Bibliothek auswendig.
+%%%%
+CMD_LOOKUP_HELP
+
+Hilfetext nachschlagen
+%%%%
+CMD_LOOKUP_HELP verbose
+
+Zeigt Beschreibungen von Monstern, Zaubern, Fähigkeiten, Gegenständen und mehr.
+%%%%
+CMD_DROP
+
+Gegenstände fallen lassen
+%%%%
+CMD_DROP verbose
+
+Lässt einen oder mehrere Gegenstände fallen, die du aktuell bei dir hast.
+%%%%
+CMD_DISPLAY_MAP
+
+Kartenmodus aufrufen
+%%%%
+CMD_MAP_EXIT_MAP
+
+Kartenmodus verlassen
+%%%%
+CMD_DISPLAY_MAP verbose
+
+Zeigt eine Karte der aktuellen Ebene an.
+%%%%
+CMD_MAP_GOTO_TARGET
+
+Zum Cursor reisen
+%%%%
+CMD_MAP_GOTO_TARGET verbose
+
+Beginnt damit, zur aktuellen Position des Cursors zu reisen.
+%%%%
+CMD_MAP_EXPLORE
+
+Nächstes Ziel zum automatischen Erkunden finden
+%%%%
+CMD_MAP_EXPLORE verbose
+
+Setzt den Cursor auf das nächste Feld, zu dem die automatische Erkundung reisen wird.
+%%%%
+CMD_MAP_ADD_WAYPOINT
+
+Wegpunkt hinzufügen
+%%%%
+CMD_MAP_ADD_WAYPOINT verbose
+
+Setzt einen Wegpunkt auf deine aktuelle Position.
+%%%%
+CMD_MAP_EXCLUDE_AREA
+
+Sperrgebiet erstellen
+%%%%
+CMD_MAP_EXCLUDE_AREA verbose
+
+Legt ein Reise-Sperrgebiet fest, ändert seinen Radius oder löscht es.
+%%%%
+CMD_MAP_CLEAR_EXCLUDES
+
+Sperrgebiete löschen
+%%%%
+CMD_MAP_CLEAR_EXCLUDES verbose
+
+Löscht alle Reise-Sperrgebiete auf der aktuelle Ebene.
+%%%%
+CMD_MAP_NEXT_LEVEL
+
+Eine Ebene runter
+%%%%
+CMD_MAP_NEXT_LEVEL verbose
+
+Zeigt die nächstniedrigere Ebene an.
+%%%%
+CMD_MAP_PREV_LEVEL
+
+Eine Ebene rauf
+%%%%
+CMD_MAP_PREV_LEVEL verbose
+
+Zeigt die nächsthöhere Ebene an.
+%%%%
+CMD_MAP_GOTO_LEVEL
+
+Ebenenauswahl
+%%%%
+CMD_MAP_GOTO_LEVEL verbose
+
+Zeigt eine andere, nach Zweig und Tiefe ausgewählte Ebene an.
+%%%%
+CMD_MAP_FIND_UPSTAIR
+
+Treppen nach oben finden
+%%%%
+CMD_MAP_FIND_UPSTAIR verbose
+
+Geht mit dem Karten-Cursor alle Treppen nach oben durch.
+%%%%
+CMD_MAP_FIND_DOWNSTAIR
+
+Treppen nach unten finden
+%%%%
+CMD_MAP_FIND_DOWNSTAIR verbose
+
+Geht mit dem Karten-Cursor alle Treppen nach unten durch.
+%%%%
+CMD_MAP_FIND_YOU
+
+Mich finden
+%%%%
+CMD_MAP_FIND_YOU verbose
+
+Bewegt den Karten-Cursor zurück zu deiner aktuellen Position.
+%%%%
+CMD_MAP_FIND_PORTAL
+
+Läden und Portale finden
+%%%%
+CMD_MAP_FIND_PORTAL verbose
+
+Geht mit dem Karten-Cursor alle Läden und Portale auf der aktuellen Ebene durch.
+%%%%
+CMD_MAP_FIND_TRAP
+
+Fallen finden
+%%%%
+CMD_MAP_FIND_TRAP verbose
+
+Geht mit dem Karten-Cursor alle Fallen auf der aktuellen Ebene durch.
+%%%%
+CMD_MAP_FIND_ALTAR
+
+Altäre finden
+%%%%
+CMD_MAP_FIND_ALTAR verbose
+
+Geht mit dem Karten-Cursor alle Altäre auf der aktuellen Ebene durch.
+%%%%
+CMD_MAP_FIND_EXCLUDED
+
+Sperrgebiete finden
+%%%%
+CMD_MAP_FIND_EXCLUDED verbose
+
+Geht mit dem Karten-Cursor alle Reise-Sperrgebiete auf der aktuellen Ebene durch.
+%%%%
+CMD_MAP_FIND_WAYPOINT
+
+Wegpunkt finden
+%%%%
+CMD_MAP_FIND_WAYPOINT verbose
+
+Geht mit dem Karten-Cursor alle Wegpunkte auf der aktuellen Ebene durch.
+%%%%
+CMD_MAP_FIND_STASH
+
+Versteck finden
+%%%%
+CMD_MAP_FIND_STASH verbose
+
+Geht mit dem Karten-Cursor alle Verstecke auf der aktuellen Ebene durch.
+%%%%
+CMD_ZOOM_IN
+
+Heranzoomen
+%%%%
+CMD_ZOOM_IN verbose
+
+Zoomt an den Bereich des Kerkers heran.
+%%%%
+CMD_ZOOM_OUT
+
+Herauszoomen
+%%%%
+CMD_ZOOM_OUT verbose
+
+Zoomt aus dem Bereich des Kerkers heraus.
+%%%%
+CMD_Toggle_KEYBOARD
+
+Tastatur umschalten
+%%%%
+CMD_TOGGLE_KEYBOARD verbose
+
+Schaltet die Sichtbarkeit der Bildschirmtastatur um.
+%%%%
+CMD_GAME_MENU
+
+Spielmenü anzeigen
+%%%%
+CMD_GAME_MENU verbose
+
+Zeigt das Spielmenü an.
