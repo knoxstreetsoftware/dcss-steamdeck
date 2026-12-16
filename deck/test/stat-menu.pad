@@ -1,0 +1,29 @@
+# Level up in wizard mode to reach the stat choice, then pick with the pad.
+wait 3000
+tap a
+wait 3000
+key &
+wait 500
+text wiz
+key enter
+wait 500
+text x
+wait 800
+shot /out/00-more.png
+tap a
+wait 500
+text &
+wait 300
+text x
+wait 800
+tap a
+wait 800
+shot /out/01-stat-menu.png
+tap down
+wait 300
+shot /out/02-moved.png
+tap a
+wait 800
+shot /out/03-chosen.png
+wait 500
+quit

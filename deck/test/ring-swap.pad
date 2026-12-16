@@ -1,0 +1,104 @@
+# Wear two rings, then put on a third: the swap prompt should be a menu.
+wait 3000
+tap a
+wait 3000
+key &
+wait 500
+text wiz
+key enter
+wait 500
+text %
+wait 300
+text ring of strength
+key enter
+wait 500
+key &
+wait 300
+text %
+wait 300
+text ring of dexterity
+key enter
+wait 500
+key &
+wait 300
+text %
+wait 300
+text ring of intelligence
+key enter
+wait 500
+key ,
+wait 500
+shot /out/00-pickup.png
+key ,
+wait 300
+key enter
+wait 800
+shot /out/01-picked.png
+axis lt 1
+wait 200
+tap lb
+wait 200
+axis lt 0
+wait 600
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+shot /out/11-equip-menu.png
+tap a
+wait 800
+shot /out/21-after.png
+axis lt 1
+wait 200
+tap lb
+wait 200
+axis lt 0
+wait 600
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+shot /out/12-equip-menu.png
+tap a
+wait 800
+shot /out/22-after.png
+axis lt 1
+wait 200
+tap lb
+wait 200
+axis lt 0
+wait 600
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+tap down
+wait 150
+shot /out/13-equip-menu.png
+tap a
+wait 800
+shot /out/23-after.png
+tap down
+wait 300
+shot /out/30-swap-moved.png
+tap a
+wait 800
+shot /out/31-swapped.png
+wait 500
+quit
