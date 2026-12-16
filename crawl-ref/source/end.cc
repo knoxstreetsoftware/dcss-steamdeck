@@ -6,6 +6,7 @@
 #include "AppHdr.h"
 
 #include "end.h"
+#include "deck-update.h"
 
 #include <cerrno>
 
@@ -202,6 +203,12 @@ NORETURN void end(int exit_code, bool print_error, const char *format, ...)
     delete real_clua;        real_clua = 0;
     delete real_you;         real_you = 0;
     delete real_Options;     real_Options = 0;
+#endif
+
+#ifdef STEAM_DECK
+    // Restarting to finish an update: the launcher replaces this process.
+    if (!exit_code)
+        deck_update::maybe_restart();
 #endif
 
     exit(exit_code);

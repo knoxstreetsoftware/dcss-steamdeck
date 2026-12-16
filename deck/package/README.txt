@@ -65,7 +65,8 @@ above, such as L2 + A to drink.
 Updates: when a newer version is out, the game says so when you start it.
 Select "Update to ..." in the Menu (≡) button's list, or Check for updates
 on the title screen. It downloads while
-you play; restart the game to finish. Saves are kept.
+you play. When it's done, the entry says "Update ready: select to restart":
+select it to save and restart into the new version. Saves are kept.
 
 On a monitor or TV, text and tiles are bigger. Restart the game after
 docking or undocking.

@@ -13,10 +13,15 @@
 #include <cstdlib>
 #include <cstring>
 
+#include <unistd.h>
+
 #include "initfile.h"
 #include "stringutil.h"
 #include "syscalls.h"
 #include "version.h"
+#ifdef USE_TILE_LOCAL
+# include "windowmanager.h"
+#endif
 
 namespace deck_update
 {
@@ -86,6 +91,11 @@ std::string state(const std::string &tag)
     return status.substr(0, sp);
 }
 
+bool ready(const std::string &tag)
+{
+    return state(tag) == "ready";
+}
+
 std::string label(const std::string &tag)
 {
     if (tag.empty())
@@ -94,7 +104,7 @@ std::string label(const std::string &tag)
     if (st == "downloading")
         return "Downloading " + tag + "...";
     if (st == "ready")
-        return "Update ready: restart the game";
+        return "Update ready: select to restart";
     if (st == "failed")
         return "Update failed. Select to try again";
     return "Update to " + tag;
@@ -119,12 +129,72 @@ static bool _start(const std::string &tag)
     return true;
 }
 
+static std::function<void()> watcher;
+static std::string watched_state;
+
+static unsigned int _tick(unsigned int, void *)
+{
+    if (!watcher)
+        return 0;
+    // The tag doesn't matter here: any change of the status file counts.
+    const std::string now = _first_line(deck_file_path("update-status.txt"));
+    if (now != watched_state)
+    {
+        watched_state = now;
+        watcher();
+    }
+#ifdef USE_TILE_LOCAL
+    // One-shot timers; ask again while the download runs.
+    if (watcher && starts_with(now, "downloading") && wm)
+        wm->set_timer(1000, &_tick);
+#endif
+    return 0;
+}
+
+void watch(std::function<void()> changed)
+{
+    watcher = changed;
+    if (!watcher)
+        return;
+    watched_state = _first_line(deck_file_path("update-status.txt"));
+#ifdef USE_TILE_LOCAL
+    if (starts_with(watched_state, "downloading") && wm)
+        wm->set_timer(1000, &_tick);
+#endif
+}
+
+static bool restart_requested = false;
+
+void restart_on_exit()
+{
+    restart_requested = true;
+}
+
+bool restart_pending()
+{
+    return restart_requested;
+}
+
+void maybe_restart()
+{
+    if (!restart_requested)
+        return;
+    restart_requested = false;
+    // The game runs from its own folder; the launcher swaps in the update
+    // and starts the game again, in this same process.
+    // A test's controller script is for one run, not the restarted game.
+    unsetenv("CRAWL_GAMEPAD_SCRIPT");
+    execl("./dcss-deck.sh", "dcss-deck.sh", static_cast<char *>(nullptr));
+}
+
 std::string select(std::string &tag, bool &started)
 {
     started = false;
     if (!tag.empty())
     {
         started = _start(tag);
+        if (started)
+            watch(watcher);
         return label(tag);
     }
     const bool checked = system("./update.sh --check > /dev/null 2>&1") == 0;

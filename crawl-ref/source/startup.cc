@@ -1009,6 +1009,12 @@ void UIStartupMenu::menu_item_activated(int id)
 #ifdef STEAM_DECK
     case DECK_UPDATE_ID:
     {
+        if (deck_update::ready(deck_update_tag))
+        {
+            // No game running here: restart straight away.
+            deck_update::restart_on_exit();
+            end(0);
+        }
         if (deck_update_tag.empty())
         {
             deck_update_text->set_text(
@@ -1058,6 +1064,18 @@ static void _show_startup_menu(newgame_def& ng_choice,
     auto startup_ui = make_shared<UIStartupMenu>(ng_choice, defaults);
     auto popup = make_shared<ui::Popup>(startup_ui);
 
+#ifdef STEAM_DECK
+    // Show the download's progress on the update entry while it runs.
+    deck_update::watch([]()
+    {
+        if (deck_update_text)
+        {
+            deck_update_text->set_text(formatted_string(
+                deck_update::label(deck_update_tag), WHITE));
+        }
+    });
+    ON_UNWIND { deck_update::watch(nullptr); };
+#endif
     ui::run_layout(std::move(popup), startup_ui->done);
 
     if (startup_ui->end_game || crawl_state.seen_hups)

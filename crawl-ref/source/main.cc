@@ -422,6 +422,11 @@ static void _launch_game_loop()
             // that would reload the just-saved game immediately.
             if (ge.exit_reason == game_exit::save)
                 crawl_state.last_type = GAME_TYPE_UNSPECIFIED;
+#ifdef STEAM_DECK
+            // Saved to restart for an update: exit, and end() restarts.
+            if (deck_update::restart_pending())
+                end(0);
+#endif
         }
         catch (const ext_fail_exception &fe)
         {
@@ -755,8 +760,8 @@ static void _deck_update_notice()
         return;
     if (deck_update::state(tag) == "ready")
     {
-        mprf(MSGCH_PLAIN, "<lightcyan>Update %s is ready. Restart the game "
-             "to finish.</lightcyan>", tag.c_str());
+        mprf(MSGCH_PLAIN, "<lightcyan>Update %s is ready. Select it in the "
+             "\u2261 Menu to restart.</lightcyan>", tag.c_str());
         return;
     }
     mprf(MSGCH_PLAIN, "<lightcyan>Update available: %s. Install it from the "
@@ -2271,7 +2276,7 @@ class DeckMenu : public Menu
 {
 public:
     enum extra { EXTRA_NONE, EXTRA_CONTROLS, EXTRA_HINTS, EXTRA_VOLUME,
-                 EXTRA_KEYBOARD, EXTRA_UPDATE, EXTRA_AUTOFIGHT,
+                 EXTRA_KEYBOARD, EXTRA_UPDATE, EXTRA_RESTART, EXTRA_AUTOFIGHT,
                  EXTRA_EXPLORE_SPEED, EXTRA_FIND_ALL };
 
     class DeckEntry : public MenuEntry
@@ -2315,6 +2320,13 @@ public:
             if (auto e = dynamic_cast<const DeckEntry *>(&item))
             {
 #ifdef STEAM_DECK
+                if (e->what == EXTRA_UPDATE
+                    && deck_update::ready(update_tag))
+                {
+                    // Downloaded: close the list, save and restart.
+                    what = EXTRA_RESTART;
+                    return false;
+                }
                 if (e->what == EXTRA_UPDATE)
                 {
                     // Stay in the menu and show the check's result or the
@@ -2330,8 +2342,8 @@ public:
                     entry.text = deck_update::select(update_tag, started);
                     if (started)
                     {
-                        mpr("Downloading the update. Keep playing; restart "
-                            "the game when it's ready.");
+                        mpr("Downloading the update. Keep playing; the Menu "
+                            "list says when it's ready.");
                     }
                     const int h = hovered();
                     update_menu(true);
@@ -2452,7 +2464,30 @@ public:
         row("Close a door", CMD_CLOSE_DOOR, TILE_DNGN_CLOSED_DOOR);
         row("Shout or command allies", CMD_SHOUT, TILE_UNSEEN_MONSTER);
         flush();
+
+#ifdef STEAM_DECK
+        // Show the download's progress while the list is open.
+        deck_update::watch([this]()
+        {
+            for (MenuEntry *me : items)
+            {
+                auto e = dynamic_cast<DeckEntry *>(me);
+                if (e && e->what == EXTRA_UPDATE)
+                    e->text = deck_update::label(update_tag);
+            }
+            const int h = hovered();
+            update_menu(true);
+            set_hovered(h);
+        });
+#endif
     }
+
+#ifdef STEAM_DECK
+    ~DeckMenu()
+    {
+        deck_update::watch(nullptr);
+    }
+#endif
 
 private:
     void section(const string &name)
@@ -2535,6 +2570,14 @@ static command_type _deck_menu()
     case DeckMenu::EXTRA_KEYBOARD:
         gamepad::open_keyboard();
         return CMD_NO_CMD;
+#ifdef STEAM_DECK
+    case DeckMenu::EXTRA_RESTART:
+        // Save, then the launcher swaps in the update and starts again.
+        mpr("Saving and restarting to update.");
+        deck_update::restart_on_exit();
+        save_game(true);
+        return CMD_NO_CMD;
+#endif
     case DeckMenu::EXTRA_FIND_ALL:
         // The search with "." finds everything you've seen.
         macro_buf_add('.', false, true);

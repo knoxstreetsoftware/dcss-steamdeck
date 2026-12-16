@@ -1,0 +1,16 @@
+# Start the update from the Menu list and keep the list open: the entry
+# should change to "Update ready" by itself. Then select it to restart.
+wait 3000
+tap a
+wait 3000
+tap start
+wait 800
+tap a
+wait 1500
+shot /out/01-downloading.png
+wait 60000
+shot /out/02-ready.png
+tap a
+wait 3000
+shot /out/03-restarting.png
+wait 500

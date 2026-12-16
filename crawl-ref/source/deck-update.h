@@ -8,6 +8,7 @@
 
 #ifdef STEAM_DECK
 
+#include <functional>
 #include <string>
 
 namespace deck_update
@@ -30,6 +31,25 @@ std::string state(const std::string &tag);
 // The menu entry for updating, given what available() returned: "Check for
 // updates" when nothing newer is known.
 std::string label(const std::string &tag);
+
+// While a download runs, calls `changed` about once a second, so a screen
+// can show the new label. Pass nullptr to stop (do it when the screen
+// closes).
+void watch(std::function<void()> changed);
+
+// Is the update downloaded and waiting for a restart?
+bool ready(const std::string &tag);
+
+// Restart through the launcher when the game exits, which swaps in the
+// update. The caller saves and exits.
+void restart_on_exit();
+
+// Has a restart been asked for?
+bool restart_pending();
+
+// Called by end(): if a restart was asked for, run the launcher in place
+// of this process. Returns only if that failed.
+void maybe_restart();
 
 // Selecting that entry: with no tag, ask GitHub (waits up to 10 seconds) and
 // set `tag` if there's a newer release; with one, start downloading it in
