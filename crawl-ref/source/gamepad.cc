@@ -32,6 +32,7 @@
 #include "player.h"
 #include "state.h"
 #include "terrain.h"
+#include "tilesdl.h"
 #include "ui.h"
 
 namespace gamepad
@@ -83,6 +84,11 @@ struct state_t
 
     bool inited = false;
     int shown_aim = -2; // move arrows as last drawn, to redraw on change
+
+    // Sidebar mode: on, and the centre of the highlighted square.
+    bool panel = false;
+    coord_def panel_at;
+    bool shown_panel = false;
 } st;
 
 layer current_layer()
@@ -185,6 +191,79 @@ bool accept_from(SDL_JoystickID id, unsigned int now)
     return false;
 }
 
+// Send the game a mouse move to `p`, and a click if `click_button` is set.
+// The sidebar only knows the mouse, so the controller acts as one there.
+void push_mouse(const coord_def &p, int click_button)
+{
+    SDL_Event ev = {};
+    ev.type = SDL_MOUSEMOTION;
+    ev.motion.x = p.x;
+    ev.motion.y = p.y;
+    SDL_PushEvent(&ev);
+    if (!click_button)
+        return;
+    for (Uint32 type : { SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP })
+    {
+        SDL_Event click = {};
+        click.type = type;
+        click.button.button = click_button;
+        click.button.state = type == SDL_MOUSEBUTTONDOWN ? SDL_PRESSED
+                                                         : SDL_RELEASED;
+        click.button.clicks = 1;
+        click.button.x = p.x;
+        click.button.y = p.y;
+        SDL_PushEvent(&click);
+    }
+}
+
+coord_def centre(const pair<coord_def, coord_def> &r)
+{
+    return (r.first + r.second) / 2;
+}
+
+// Put the highlight on the first square of the open tab.
+void panel_home()
+{
+    const auto squares = tiles.panel_tab_squares();
+    if (!squares.empty())
+        st.panel_at = centre(squares[0]);
+    push_mouse(st.panel_at, 0);
+}
+
+// Move the highlight to the nearest square that way.
+void panel_move(direction dir)
+{
+    static const int dxs[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+    static const int dys[8] = { -1, -1, 0, 1, 1, 1, 0, -1 };
+    const double ux = dxs[dir], uy = dys[dir];
+    const double len = std::hypot(ux, uy);
+
+    const coord_def from = st.panel_at;
+    double best = 0;
+    coord_def to = from;
+    for (const auto &r : tiles.panel_targets())
+    {
+        const coord_def c = centre(r);
+        const double vx = c.x - from.x, vy = c.y - from.y;
+        const double along = (vx * ux + vy * uy) / len;
+        if (along < 4)
+            continue;
+        const double across = std::fabs(vx * uy - vy * ux) / len;
+        // Within 60 degrees of the direction, nearest first, and
+        // straight ahead before off to the side.
+        if (across > along * 1.8)
+            continue;
+        const double score = along + 2 * across;
+        if (to == from || score < best)
+        {
+            best = score;
+            to = c;
+        }
+    }
+    st.panel_at = to;
+    push_mouse(to, 0);
+}
+
 int resolve(int key)
 {
     if (!is_special(key))
@@ -232,6 +311,26 @@ int resolve(int key)
     case GP_KEYBOARD:
         open_keyboard();
         return 0;
+    case GP_PANEL_ON:
+        st.panel = true;
+        panel_home();
+        return 0;
+    case GP_PANEL_OFF:
+        st.panel = false;
+        // Move the mouse off the sidebar, so its tooltip goes.
+        push_mouse(coord_def(1, 1), 0);
+        return 0;
+    case GP_PANEL_CLICK:
+        push_mouse(st.panel_at, SDL_BUTTON_LEFT);
+        return 0;
+    case GP_PANEL_INFO:
+        push_mouse(st.panel_at, SDL_BUTTON_RIGHT);
+        return 0;
+    case GP_PANEL_PREV:
+    case GP_PANEL_NEXT:
+        tiles.panel_cycle_tab(key == GP_PANEL_NEXT ? 1 : -1);
+        panel_home();
+        return 0;
     default:
         return 0;
     }
@@ -240,6 +339,12 @@ int resolve(int key)
 int direction_for(source src, direction dir, bool run)
 {
     const context ctx = current_context();
+    if (ctx == context::panel)
+    {
+        if (src != SRC_RSTICK && !run)
+            panel_move(dir);
+        return 0;
+    }
     // The right stick looks around from the map.
     if (src == SRC_RSTICK && ctx == context::map)
         return run ? 0 : 'x';
@@ -489,7 +594,7 @@ context current_context()
     case MOUSE_MODE_PROMPT:
         return context::prompt;
     default:
-        return context::map;
+        return st.panel ? context::panel : context::map;
     }
 }
 
@@ -619,6 +724,20 @@ bool handle_event(const SDL_Event &ev, int &key, bool &redraw)
         st.shown_aim = aim;
         redraw = true;
     }
+    // The legend and highlight change when sidebar mode starts or ends.
+    if (st.panel != st.shown_panel)
+    {
+        st.shown_panel = st.panel;
+        redraw = true;
+    }
+    return true;
+}
+
+bool panel_cursor(coord_def &at)
+{
+    if (current_context() != context::panel)
+        return false;
+    at = st.panel_at;
     return true;
 }
 

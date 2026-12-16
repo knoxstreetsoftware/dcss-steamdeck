@@ -463,3 +463,59 @@ void TabbedRegion::toggle_tab_icons()
 }
 
 #endif
+
+void TabbedRegion::gamepad_targets(vector<pair<coord_def, coord_def>> &out) const
+{
+    if (!active_is_valid())
+        return;
+
+    int shown_tabs = 0;
+    for (const TabInfo &tab : m_tabs)
+        shown_tabs += tab.enabled;
+    // Tab icon positions are in 32-pixel units; see get_mouseover_tab().
+    if (!m_use_small_layout && ox > 0 && shown_tabs > 1)
+    {
+        for (const TabInfo &tab : m_tabs)
+        {
+            if (!tab.enabled)
+                continue;
+            out.emplace_back(coord_def(sx, sy + tab.min_y * dy / 32),
+                             coord_def(sx + ox,
+                                       sy + (tab.max_y + 1) * dy / 32));
+        }
+    }
+
+    const GridRegion *reg = m_tabs[m_active].reg;
+    for (int i = 0; i < reg->shown_items(); ++i)
+    {
+        const int x = reg->sx + reg->ox + (i % reg->mx) * reg->dx;
+        const int y = reg->sy + reg->oy + (i / reg->mx) * reg->dy;
+        out.emplace_back(coord_def(x, y),
+                         coord_def(x + reg->dx, y + reg->dy));
+    }
+}
+
+void TabbedRegion::cycle_tab(int delta)
+{
+    const int n = (int)m_tabs.size();
+    int idx = m_active < 0 ? 0 : m_active;
+    for (int tries = 0; tries < n; ++tries)
+    {
+        idx = (idx + delta + n) % n;
+        if (m_tabs[idx].enabled)
+        {
+            activate_tab(idx);
+            return;
+        }
+    }
+}
+
+bool TabbedRegion::active_tab_icon(pair<coord_def, coord_def> &out) const
+{
+    if (!active_is_valid() || m_use_small_layout || ox <= 0)
+        return false;
+    const TabInfo &tab = m_tabs[m_active];
+    out = { coord_def(sx, sy + tab.min_y * dy / 32),
+            coord_def(sx + ox, sy + (tab.max_y + 1) * dy / 32) };
+    return true;
+}

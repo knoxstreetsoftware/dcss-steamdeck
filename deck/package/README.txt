@@ -29,7 +29,7 @@ X      Explore
 Y      Fight the nearest enemy
 L1     Cast a spell
 R1     Fire
-View   Inventory
+View   Sidebar: move a highlight over the inventory and other panels
 Menu   Command list: every other command
 L3     Map
 R3     Look
@@ -44,6 +44,8 @@ Hold R2 for info:
 A Skills, B Wait, X Overview, Y Messages, L1 Spell library, R1 Next ammo,
 Up Character, Down Religion, Left Spells, Right Mutations, View Search, Menu Help
 
+In the sidebar: d-pad or stick to move, A to use (same as tapping),
+Y to describe, L1/R1 to change tab, X for the item list, B to go back.
 In menus: d-pad to move, A to choose, B to go back, L1/R1 to change page.
 In yes/no questions, A picks the highlighted answer.
 When typing (search, travel, notes): A to enter, B to cancel,

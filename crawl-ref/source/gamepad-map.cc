@@ -41,7 +41,7 @@ const binding bindings[] =
     { C::map, LAYER_BASE, B::y,     CONTROL('I'), "Fight" },
     { C::map, LAYER_BASE, B::lb,    'z',          "Cast" },
     { C::map, LAYER_BASE, B::rb,    'f',          "Fire" },
-    { C::map, LAYER_BASE, B::back,  'i',          "Inventory" },
+    { C::map, LAYER_BASE, B::back,  GP_PANEL_ON,  "Sidebar" },
     { C::map, LAYER_BASE, B::start, CK_F2,        "Menu" },
     { C::map, LAYER_BASE, B::l3,    'X',          "Map" },
     { C::map, LAYER_BASE, B::r3,    'x',          "Look" },
@@ -84,6 +84,15 @@ const binding bindings[] =
     { C::target, LAYER_BASE, B::r3,    ESCAPE,   "Cancel" },
 
     // The X map.
+    // The sidebar: inventory, spells, commands and the rest, by highlight.
+    { C::panel, LAYER_BASE, B::a,     GP_PANEL_CLICK, "Use" },
+    { C::panel, LAYER_BASE, B::b,     GP_PANEL_OFF,   "Back" },
+    { C::panel, LAYER_BASE, B::x,     'i',            "Item list" },
+    { C::panel, LAYER_BASE, B::y,     GP_PANEL_INFO,  "Describe" },
+    { C::panel, LAYER_BASE, B::lb,    GP_PANEL_PREV,  "Prev tab" },
+    { C::panel, LAYER_BASE, B::rb,    GP_PANEL_NEXT,  "Next tab" },
+    { C::panel, LAYER_BASE, B::back,  GP_PANEL_OFF,   "Back" },
+
     { C::levelmap, LAYER_BASE, B::a,     '.',    "Travel" },
     { C::levelmap, LAYER_BASE, B::b,     ESCAPE, "Close" },
     { C::levelmap, LAYER_BASE, B::x,     '<',    "Up stairs" },
@@ -158,7 +167,7 @@ bool is_diagonal(direction d)
 
 bool is_special(int key)
 {
-    return key <= GP_INTERACT && key >= GP_CONFIRM;
+    return key <= GP_INTERACT && key >= GP_PANEL_NEXT;
 }
 
 int key_for(context ctx, layer lyr, button btn)

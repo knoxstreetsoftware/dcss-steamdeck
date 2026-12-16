@@ -30,6 +30,14 @@ public:
     void deactivate_tab();
     int active_tab() const;
     int num_tabs() const;
+    // Screen rectangles (top left, bottom right) a controller can point
+    // at: the tab icons, if there's more than one, then the open tab's
+    // squares.
+    void gamepad_targets(vector<pair<coord_def, coord_def>> &out) const;
+    // Open the next (1) or previous (-1) tab.
+    void cycle_tab(int delta);
+    // The open tab's icon, if icons are shown.
+    bool active_tab_icon(pair<coord_def, coord_def> &out) const;
     int min_height_for_items() const;
     void enable_tab(int idx);
     void disable_tab(int idx);

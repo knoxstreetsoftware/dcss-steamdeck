@@ -42,6 +42,9 @@ context current_context();
 // little: aiming, not yet stepping. False when there's nothing to show.
 bool move_aim(direction &dir, bool &moving);
 
+// Sidebar mode (View on the map). The point the highlight is on, if it's up.
+bool panel_cursor(coord_def &at);
+
 // The legend to draw, in formatted-string markup, or "" for none.
 std::string current_legend();
 

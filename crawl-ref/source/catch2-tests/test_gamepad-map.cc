@@ -12,7 +12,7 @@ static const context all_contexts[] =
 {
     context::map, context::target, context::levelmap, context::menu,
     context::multimenu, context::popup, context::prompt, context::yesno,
-    context::more,
+    context::more, context::panel,
 };
 
 TEST_CASE("Stick directions", "[gamepad]")
@@ -68,7 +68,7 @@ TEST_CASE("B leaves every screen", "[gamepad]")
         const int key = key_for(ctx, LAYER_BASE, button::b);
         INFO("context " << static_cast<int>(ctx));
         REQUIRE(key != GP_NONE);
-        REQUIRE((key == ESCAPE || key == 'N'));
+        REQUIRE((key == ESCAPE || key == 'N' || key == GP_PANEL_OFF));
     }
 }
 
@@ -131,6 +131,7 @@ TEST_CASE("Special keys are recognised", "[gamepad]")
     REQUIRE(is_special(GP_REST));
     REQUIRE(is_special(GP_KEYBOARD));
     REQUIRE(is_special(GP_CONFIRM));
+    REQUIRE(is_special(GP_PANEL_NEXT));
     REQUIRE(!is_special(GP_NONE));
     REQUIRE(!is_special(CK_UP));
     REQUIRE(!is_special('a'));

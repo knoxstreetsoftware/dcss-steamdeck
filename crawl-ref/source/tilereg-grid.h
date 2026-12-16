@@ -46,6 +46,9 @@ public:
     virtual bool update_tab_tip_text(string &tip, bool active) = 0;
     virtual void activate() = 0;
 
+    // How many squares hold something: items, spells, commands.
+    int shown_items() const { return min((int)m_items.size(), mx * my); }
+
 protected:
     virtual void pack_buffers() = 0;
     virtual void draw_tag() = 0;

@@ -2223,6 +2223,7 @@ static void _show_gamepad_controls()
         { context::map,       LAYER_RT,   "Hold R2" },
         { context::target,    LAYER_BASE, "Aiming and looking" },
         { context::levelmap,  LAYER_BASE, "Map (L3)" },
+        { context::panel,     LAYER_BASE, "Sidebar (View)" },
         { context::menu,      LAYER_BASE, "Menus" },
         { context::multimenu, LAYER_BASE, "Picking several items" },
         { context::prompt,    LAYER_BASE, "Typing" },

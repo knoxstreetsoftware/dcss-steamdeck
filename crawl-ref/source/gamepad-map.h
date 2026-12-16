@@ -37,6 +37,7 @@ enum class context
     prompt,     // typing a line of text or a number
     yesno,      // a yes/no question
     more,       // a --more-- prompt
+    panel,      // moving a highlight around the sidebar (View on the map)
     count
 };
 
@@ -58,6 +59,12 @@ enum special_key
     GP_REST        = -100001, // rest, or wait a turn if enemies are in view
     GP_KEYBOARD    = -100002, // open the Steam on-screen keyboard
     GP_CONFIRM     = -100003, // yes/no: the highlighted answer, else yes
+    GP_PANEL_ON    = -100004, // map: move a highlight onto the sidebar
+    GP_PANEL_OFF   = -100005, // sidebar: back to the map
+    GP_PANEL_CLICK = -100006, // sidebar: click the highlighted square
+    GP_PANEL_INFO  = -100007, // sidebar: right-click it (describe)
+    GP_PANEL_PREV  = -100008, // sidebar: previous tab
+    GP_PANEL_NEXT  = -100009, // sidebar: next tab
 };
 
 bool is_special(int key);

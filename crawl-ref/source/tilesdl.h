@@ -188,6 +188,13 @@ public:
     void render_current_regions();
     void draw_gamepad_legend();
     void draw_move_arrows();
+    void draw_panel_cursor();
+    // The controller's sidebar mode: what it can point at, top to bottom
+    // (the separate monster and command strips, then the tabbed panel).
+    vector<pair<coord_def, coord_def>> panel_targets() const;
+    // The open tab's squares only, for where the highlight starts.
+    vector<pair<coord_def, coord_def>> panel_tab_squares() const;
+    void panel_cycle_tab(int delta);
     // Pixels the legend takes at the bottom of the window, 0 when hidden.
     int gamepad_legend_height() const;
 

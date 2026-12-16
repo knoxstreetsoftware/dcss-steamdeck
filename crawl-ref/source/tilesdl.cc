@@ -1410,6 +1410,7 @@ void TilesFramework::redraw()
                 formatted_string(m_tooltip), min_pos, max_pos);
     }
     draw_move_arrows();
+    draw_panel_cursor();
     draw_gamepad_legend();
     wm->swap_buffers();
 
@@ -1423,6 +1424,74 @@ void TilesFramework::maybe_redraw_screen()
     {
         redraw_screen(false);
         update_screen();
+    }
+}
+
+vector<pair<coord_def, coord_def>> TilesFramework::panel_targets() const
+{
+    vector<pair<coord_def, coord_def>> out;
+    if (in_headless_mode() || !m_region_tab)
+        return out;
+    // The strips above the panel, top first.
+    vector<TabbedRegion *> strips;
+    for (const auto &it : m_tabs)
+        strips.push_back(it.second);
+    sort(strips.begin(), strips.end(),
+         [](TabbedRegion *a, TabbedRegion *b) { return a->sy < b->sy; });
+    for (TabbedRegion *strip : strips)
+        strip->gamepad_targets(out);
+    m_region_tab->gamepad_targets(out);
+    return out;
+}
+
+vector<pair<coord_def, coord_def>> TilesFramework::panel_tab_squares() const
+{
+    vector<pair<coord_def, coord_def>> all, icons;
+    if (in_headless_mode() || !m_region_tab)
+        return all;
+    m_region_tab->gamepad_targets(all);
+    // Drop the tab icons: they sit left of the squares.
+    vector<pair<coord_def, coord_def>> out;
+    for (const auto &r : all)
+        if (r.first.x >= m_region_tab->sx + m_region_tab->ox)
+            out.push_back(r);
+    // An empty tab (no spells yet): its icon, then.
+    pair<coord_def, coord_def> icon;
+    if (out.empty() && m_region_tab->active_tab_icon(icon))
+        out.push_back(icon);
+    return out;
+}
+
+void TilesFramework::panel_cycle_tab(int delta)
+{
+    if (m_region_tab)
+        m_region_tab->cycle_tab(delta);
+}
+
+// A box around the sidebar square the controller points at.
+void TilesFramework::draw_panel_cursor()
+{
+    coord_def at;
+    if (in_headless_mode() || ui::has_layout() || !gamepad::panel_cursor(at))
+        return;
+    for (const auto &r : panel_targets())
+    {
+        if (at.x < r.first.x || at.x >= r.second.x
+            || at.y < r.first.y || at.y >= r.second.y)
+        {
+            continue;
+        }
+        LineBuffer box;
+        const VColour yellow(255, 230, 80, 255);
+        for (int i = 0; i < 2; ++i)
+        {
+            box.add_square(r.first.x + i, r.first.y + i,
+                           r.second.x - 1 - i, r.second.y - 1 - i, yellow);
+        }
+        glmanager->reset_scissor();
+        glmanager->reset_transform();
+        box.draw();
+        return;
     }
 }
 
