@@ -105,6 +105,15 @@
 
 using namespace ui;
 
+#ifdef USE_TILE
+// Item and command icons in menus are drawn at the sidebar's icon size, so
+// tile_sidebar_pixels makes both easier to see on a small screen.
+static int _menu_icon_px()
+{
+    return max(static_cast<int>(TILE_X), Options.tile_sidebar_pixels);
+}
+#endif
+
 class UIMenu : public Widget
 {
     friend class UIMenuPopup;
@@ -443,11 +452,12 @@ void UIMenu::do_layout(int mw, int num_columns, bool just_checking)
         }
         else
         {
-            const int text_indent = m_draw_tiles ? 38 : 0;
+            const int text_indent = m_draw_tiles ? _menu_icon_px() + 6 : 0;
 
             entry.x = text_indent;
             int text_sx = text_indent;
-            int item_height = max(text_height, !entry.tiles.empty() ? 32 : 0);
+            int item_height = max(text_height,
+                                  !entry.tiles.empty() ? _menu_icon_px() : 0);
 
             // Split menu entries that don't fit into a single line into two lines.
             if (!m_menu->is_set(MF_NO_WRAP_ROWS))
@@ -1097,17 +1107,19 @@ void UIMenu::pack_buffers()
         }
         else
         {
-            const int ty = entry.y + max(entry_h-32, 0)/2;
+            const int ty = entry.y + max(entry_h - _menu_icon_px(), 0) / 2;
+            const float icon_scale = (float)TILE_X / _menu_icon_px();
             for (const tile_def &tile : entry.tiles)
             {
                 // NOTE: This is not perfect. Tiles will be drawn
                 // sorted by texture first, e.g. you can never draw
                 // a dungeon tile over a monster tile.
                 const auto tex = get_tile_texture(tile.tile);
-                m_tile_buf[tex].add(tile.tile, entry_x + item_pad, ty, 0, 0, false, tile.ymax, 1, 1);
+                m_tile_buf[tex].add(tile.tile, entry_x + item_pad, ty, 0, 0, false,
+                                    tile.ymax, icon_scale, icon_scale);
             }
 
-            const int text_indent = m_draw_tiles ? 38 : 0;
+            const int text_indent = m_draw_tiles ? _menu_icon_px() + 6 : 0;
             int text_sx = entry_x + text_indent + item_pad;
             int text_sy = entry.y + (entry_h - m_font_entry->char_height())/2;
 
@@ -2909,9 +2921,9 @@ void Menu::update_title()
 #ifdef USE_TILE_LOCAL
     const bool tile_indent = m_indent_title && Options.tile_menu_icons;
     m_ui.title->set_margin_for_sdl(0, UIMenu::item_pad+UIMenu::pad_right, 10,
-            UIMenu::item_pad + (tile_indent ? 38 : 0));
+            UIMenu::item_pad + (tile_indent ? _menu_icon_px() + 6 : 0));
     m_ui.more->set_margin_for_sdl(10, UIMenu::item_pad+UIMenu::pad_right, 0,
-            tile_indent ? UIMenu::item_pad + 38 : 0);
+            tile_indent ? UIMenu::item_pad + _menu_icon_px() + 6 : 0);
 #endif
     m_ui.title->set_text(fs);
 #ifdef USE_TILE_WEB

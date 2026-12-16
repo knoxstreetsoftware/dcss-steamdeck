@@ -1,0 +1,25 @@
+# An item's screen: A, X and Y do its actions. Take off the armour, then
+# drop the potion.
+wait 3000
+tap a
+wait 3000
+tap back
+wait 600
+tap right
+wait 300
+tap y
+wait 1000
+shot /out/01-armour.png
+tap a
+wait 2500
+shot /out/02-taken-off.png
+tap left
+wait 400
+tap y
+wait 1000
+shot /out/03-potion.png
+tap x
+wait 1500
+shot /out/04-dropped.png
+wait 500
+quit

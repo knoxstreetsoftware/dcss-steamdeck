@@ -9,6 +9,8 @@
 #ifdef USE_TILE_LOCAL
 
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "gamepad-map.h"
 
@@ -44,6 +46,12 @@ bool move_aim(direction &dir, bool &moving);
 
 // Sidebar mode (View on the map). The point the highlight is on, if it's up.
 bool panel_cursor(coord_def &at);
+
+// While an item's description is the top screen, A, X and Y do its actions
+// (wear, take off, drop...). `actions` are the keys with their labels, in
+// the order the screen lists them. Pass nullptr to clear.
+void set_item_actions(const void *screen,
+                      const std::vector<std::pair<int, std::string>> &actions);
 
 // The legend to draw, in formatted-string markup, or "" for none.
 std::string current_legend();

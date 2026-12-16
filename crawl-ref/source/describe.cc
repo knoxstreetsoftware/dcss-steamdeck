@@ -100,6 +100,9 @@
 #include "unicode.h"
 #include "viewchar.h"
 #include "viewmap.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+#endif
 
 using namespace ui;
 
@@ -4517,6 +4520,36 @@ command_type describe_item_popup(const item_def &item,
     tiles.json_close_array();
     tiles.push_ui_layout("describe-item", 0);
     popup->on_layout_pop([](){ tiles.pop_ui_layout(); });
+#endif
+
+#ifdef USE_TILE_LOCAL
+    // Controller buttons for the actions. The footer reads like
+    // "(t)ake off, (d)rop, or (i)nscribe.": each part's bracketed letter is
+    // its key, and the rest, unbracketed, is its label.
+    if (!actions.empty())
+    {
+        vector<pair<int, string>> pad_actions;
+        string footer = _actions_desc(actions);
+        if (!footer.empty() && footer.back() == '.')
+            footer.pop_back();
+        for (string part : split_string(",", footer))
+        {
+            if (starts_with(part, "or "))
+                part = part.substr(3);
+            const auto open = part.find('('), close = part.find(')');
+            if (open == string::npos || close != open + 2)
+                continue;
+            const int key = part[open + 1];
+            string label = part.substr(0, open) + part.substr(open + 1, 1)
+                           + part.substr(close + 1);
+            if (key == '=')
+                label = "Adjust";
+            label = uppercase_first(label);
+            pad_actions.emplace_back(key, label);
+        }
+        gamepad::set_item_actions(popup.get(), pad_actions);
+    }
+    ON_UNWIND { gamepad::set_item_actions(nullptr, {}); };
 #endif
 
     ui::run_layout(std::move(popup), done);

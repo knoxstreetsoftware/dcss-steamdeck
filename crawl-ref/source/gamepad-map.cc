@@ -362,4 +362,11 @@ std::string legend(context ctx, layer lyr, bool full)
     return out;
 }
 
+std::string legend_entry(button btn, const std::string &label)
+{
+    const char *colour = _button_colour(btn);
+    return std::string("<") + colour + ">" + button_glyph(btn) + "</"
+           + colour + "> " + label;
+}
+
 }

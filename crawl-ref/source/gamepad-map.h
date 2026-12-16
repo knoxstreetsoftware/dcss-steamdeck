@@ -69,6 +69,9 @@ enum special_key
 
 bool is_special(int key);
 
+// One legend entry: the button, in its colour, then the label.
+std::string legend_entry(button btn, const std::string &label);
+
 // Does some button on the map send `key`, in any trigger layer?
 bool map_has_key(int key);
 

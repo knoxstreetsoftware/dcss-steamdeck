@@ -11,6 +11,7 @@
 #include "gamepad.h"
 
 #include <algorithm>
+#include <functional>
 #include <cstdlib>
 #include <cstdio>
 #include <cmath>
@@ -89,7 +90,23 @@ struct state_t
     bool panel = false;
     coord_def panel_at;
     bool shown_panel = false;
+
+    // The open item description and the keys A, X and Y send there.
+    const void *item_screen = nullptr;
+    std::pair<int, std::string> item_button[3]; // A, X, Y; key 0 = none
 } st;
+
+// The action a button does on the open item description, or null.
+const std::pair<int, std::string> *item_action(button b)
+{
+    if (!st.item_screen || ui::top_layout().get() != st.item_screen)
+        return nullptr;
+    const int slot = b == button::a ? 0 : b == button::x ? 1
+                   : b == button::y ? 2 : -1;
+    if (slot < 0 || !st.item_button[slot].first)
+        return nullptr;
+    return &st.item_button[slot];
+}
 
 layer current_layer()
 {
@@ -644,6 +661,11 @@ static bool _handle_event(const SDL_Event &ev, int &key, bool &redraw)
         button b;
         if (!down || !to_button(ev.cbutton.button, b))
             return true;
+        if (const auto *act = item_action(b))
+        {
+            key = act->first;
+            return true;
+        }
         key = resolve(key_for(ctx, lyr, b));
         return true;
     }
@@ -790,7 +812,51 @@ std::string current_legend()
 {
     if (!connected() || !Options.gamepad_hints)
         return "";
+    if (item_action(button::a) || item_action(button::x)
+        || item_action(button::y))
+    {
+        std::string out;
+        for (button b : { button::a, button::x, button::y })
+            if (const auto *act = item_action(b))
+                out += legend_entry(b, act->second) + "  ";
+        for (button b : { button::b, button::lb, button::rb })
+        {
+            const std::string label = label_for(context::popup, LAYER_BASE, b);
+            if (!label.empty())
+                out += legend_entry(b, label) + "  ";
+        }
+        return out.substr(0, out.size() - 2);
+    }
     return legend(current_context(), current_layer(), false);
+}
+
+void set_item_actions(const void *screen,
+                      const std::vector<std::pair<int, std::string>> &actions)
+{
+    st.item_screen = screen;
+    for (auto &slot : st.item_button)
+        slot = { 0, "" };
+    if (!screen)
+        return;
+    // A: the main action (wear, take off, drink...). X: drop, or pick up
+    // from the floor. Y: the next one left, such as inscribe.
+    std::vector<bool> used(actions.size(), false);
+    auto take = [&](int slot, std::function<bool(int)> pick)
+    {
+        for (size_t i = 0; i < actions.size(); ++i)
+        {
+            if (!used[i] && pick(actions[i].first))
+            {
+                used[i] = true;
+                st.item_button[slot] = actions[i];
+                return;
+            }
+        }
+    };
+    take(0, [](int k) { return k != 'd' && k != 'g' && k != 'i'
+                               && k != '='; });
+    take(1, [](int k) { return k == 'd' || k == 'g'; });
+    take(2, [](int) { return true; });
 }
 
 void open_keyboard()

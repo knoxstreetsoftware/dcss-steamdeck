@@ -748,8 +748,10 @@ static string _deck_update_tag()
 {
     const string current = _first_line("VERSION.txt");
     const string latest = _first_line(deck_file_path("latest-release.txt"));
-    if (current.empty() || latest.empty() || current == latest
-        || current.find("-g") != string::npos)
+    // Only newer releases: v0.35.0-deck10 is after v0.35.0-deck9.
+    if (current.empty() || latest.empty()
+        || current.find("-g") != string::npos
+        || strverscmp(latest.c_str(), current.c_str()) <= 0)
     {
         return "";
     }
