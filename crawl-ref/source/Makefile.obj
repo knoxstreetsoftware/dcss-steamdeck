@@ -71,6 +71,7 @@ fineff.o \
 format.o \
 fprop.o \
 game-options.o \
+deck-update.o \
 gamepad.o \
 gamepad-test.o \
 gamepad-map.o \

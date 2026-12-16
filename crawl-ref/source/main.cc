@@ -50,6 +50,7 @@
 #include "database.h"
 #include "dbg-scan.h"
 #include "dbg-util.h"
+#include "deck-update.h"
 #include "delay.h"
 #include "describe-god.h"
 #include "describe.h"
@@ -730,85 +731,12 @@ static string _welcome_spam_suffix()
 }
 
 #ifdef STEAM_DECK
-static string _first_line(const string &path)
-{
-    FILE *f = fopen_u(path.c_str(), "r");
-    if (!f)
-        return "";
-    char buf[128] = "";
-    const bool ok = fgets(buf, sizeof buf, f);
-    fclose(f);
-    return ok ? trimmed_string(buf) : "";
-}
-
-// The launcher saves the newest release's tag to latest-release.txt. Returns
-// it when it isn't the version running. Builds from source (no VERSION.txt,
-// or a version with a commit hash) never update.
-static string _deck_update_tag()
-{
-    const string current = _first_line("VERSION.txt");
-    const string latest = _first_line(deck_file_path("latest-release.txt"));
-    // Only newer releases: v0.35.0-deck10 is after v0.35.0-deck9.
-    if (current.empty() || latest.empty()
-        || current.find("-g") != string::npos
-        || strverscmp(latest.c_str(), current.c_str()) <= 0)
-    {
-        return "";
-    }
-    for (char c : latest)
-        if (!isalnum(c) && c != '.' && c != '-')
-            return "";
-    return latest;
-}
-
-// update.sh writes "downloading TAG", "ready TAG" or "failed TAG".
-static string _deck_update_state(const string &tag)
-{
-    const string status = _first_line(deck_file_path("update-status.txt"));
-    const string::size_type sp = status.find(' ');
-    if (sp == string::npos || status.substr(sp + 1) != tag)
-        return "";
-    return status.substr(0, sp);
-}
-
-static string _deck_update_label(const string &tag)
-{
-    const string state = _deck_update_state(tag);
-    if (state == "downloading")
-        return "Downloading " + tag + "...";
-    if (state == "ready")
-        return "Update ready: restart the game";
-    if (state == "failed")
-        return "Update failed. Select to try again";
-    return "Update to " + tag;
-}
-
-// Starts update.sh in the background. The game keeps running.
-static void _deck_start_update(const string &tag)
-{
-    const string state = _deck_update_state(tag);
-    if (state == "downloading" || state == "ready")
-        return;
-    // The tag is checked to be letters, digits, dots and dashes.
-    const string cmd = "setsid ./update.sh '" + tag + "' > /dev/null 2>&1 &";
-    if (system(cmd.c_str()) != 0)
-        return;
-    // Write the status here too, so the menu shows it straight away.
-    if (FILE *f = fopen_u(deck_file_path("update-status.txt").c_str(), "w"))
-    {
-        fprintf(f, "downloading %s\n", tag.c_str());
-        fclose(f);
-    }
-    mpr("Downloading the update. Keep playing; restart the game when it's "
-        "ready.");
-}
-
 static void _deck_update_notice()
 {
-    const string tag = _deck_update_tag();
+    const string tag = deck_update::available();
     if (tag.empty())
         return;
-    if (_deck_update_state(tag) == "ready")
+    if (deck_update::state(tag) == "ready")
     {
         mprf(MSGCH_PLAIN, "<lightcyan>Update %s is ready. Restart the game "
              "to finish.</lightcyan>", tag.c_str());
@@ -2332,10 +2260,22 @@ public:
 #ifdef STEAM_DECK
                 if (e->what == EXTRA_UPDATE)
                 {
-                    // Stay in the menu and show the download's progress.
-                    _deck_start_update(update_tag);
-                    const_cast<MenuEntry&>(item).text
-                        = _deck_update_label(update_tag);
+                    // Stay in the menu and show the check's result or the
+                    // download's progress.
+                    MenuEntry &entry = const_cast<MenuEntry&>(item);
+                    if (update_tag.empty())
+                    {
+                        entry.text = "Checking for updates...";
+                        update_menu(true);
+                        ui::force_render();
+                    }
+                    bool started;
+                    entry.text = deck_update::select(update_tag, started);
+                    if (started)
+                    {
+                        mpr("Downloading the update. Keep playing; restart "
+                            "the game when it's ready.");
+                    }
                     const int h = hovered();
                     update_menu(true);
                     set_hovered(h);
@@ -2365,10 +2305,17 @@ public:
         // with no button of their own come first.
         section("Game");
 #ifdef STEAM_DECK
-        update_tag = _deck_update_tag();
+        update_tag = deck_update::available();
         if (!update_tag.empty())
-            add(_deck_update_label(update_tag), CMD_NO_CMD, EXTRA_UPDATE,
+        {
+            add(deck_update::label(update_tag), CMD_NO_CMD, EXTRA_UPDATE,
                 TILEG_CMD_SAVE_GAME_NOW);
+        }
+        else if (deck_update::is_release())
+        {
+            row(deck_update::label(""), CMD_NO_CMD, EXTRA_UPDATE,
+                TILEG_CMD_SAVE_GAME_NOW);
+        }
 #endif
         row("Controls", CMD_NO_CMD, EXTRA_CONTROLS,
             TILEG_CMD_DISPLAY_COMMANDS);

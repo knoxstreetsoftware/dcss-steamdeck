@@ -26,14 +26,7 @@ fi
 # Note the newest release, for the game to mention. Wait up to 2 seconds so
 # it can show this start; a slow or missing network never delays it more.
 if command -v curl > /dev/null; then
-    (
-        url=$(curl -fsS -m 10 -o /dev/null -w '%{redirect_url}' \
-            https://github.com/knoxstreetsoftware/dcss-steamdeck/releases/latest)
-        tag=${url##*/tag/}
-        case $tag in
-            v[0-9]*) mkdir -p "$data" && echo "$tag" > "$data/latest-release.txt" ;;
-        esac
-    ) > /dev/null 2>&1 &
+    ./update.sh --check > /dev/null 2>&1 &
     check=$!
     i=0
     while [ $i -lt 20 ] && kill -0 $check 2> /dev/null; do

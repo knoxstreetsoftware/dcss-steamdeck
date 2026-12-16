@@ -7,6 +7,8 @@
 
 #include "startup.h"
 
+#include "deck-update.h"
+
 #include "abyss.h"
 #include "arena.h"
 #include "branch.h"
@@ -64,6 +66,9 @@
  #include "windowmanager.h"
 #endif
 #include "ui.h"
+#ifdef USE_TILE
+# include "rltiles/tiledef-gui.h"
+#endif
 #ifdef __ANDROID__
  #include "syscalls.h"
 #endif
@@ -448,6 +453,21 @@ static const vector<game_modes_menu_item> entries =
         "View the high score list." },
 };
 
+#ifdef STEAM_DECK
+// The title screen's update entry. Not a game type, and below the saves'
+// ids too (those start at NUM_GAME_TYPE).
+static const int DECK_UPDATE_ID = -100;
+static string deck_update_tag;
+static shared_ptr<Text> deck_update_text;
+
+static int _game_modes_rows()
+{
+    return entries.size() + (deck_update::is_release() ? 1 : 0);
+}
+#else
+static int _game_modes_rows() { return entries.size(); }
+#endif
+
 static void _construct_game_modes_menu(shared_ptr<OuterMenu>& container)
 {
     for (size_t i = 0; i < entries.size(); ++i)
@@ -482,6 +502,35 @@ static void _construct_game_modes_menu(shared_ptr<OuterMenu>& container)
         btn->highlight_colour = LIGHTGREY;
         container->add_button(std::move(btn), 0, i);
     }
+
+#ifdef STEAM_DECK
+    if (!deck_update::is_release())
+        return;
+    deck_update_tag = deck_update::available();
+    deck_update_text = make_shared<Text>(
+        formatted_string(deck_update::label(deck_update_tag), WHITE));
+# ifdef USE_TILE_LOCAL
+    auto hbox = make_shared<Box>(Box::HORZ);
+    hbox->set_cross_alignment(Widget::Align::CENTER);
+    auto tile = make_shared<Image>();
+    tile->set_tile(tile_def(TILEG_CMD_SAVE_GAME_NOW));
+    tile->set_margin_for_sdl(0, 6, 0, 0);
+    hbox->add_child(std::move(tile));
+    hbox->add_child(deck_update_text);
+    hbox->set_margin_for_sdl(2, 10, 2, 2);
+# endif
+    auto btn = make_shared<MenuButton>();
+# ifdef USE_TILE_LOCAL
+    btn->set_child(std::move(hbox));
+# else
+    btn->set_child(deck_update_text);
+# endif
+    btn->id = DECK_UPDATE_ID;
+    btn->description = "Check for a newer version of DCSS for Steam Deck, "
+                       "and install it.";
+    btn->highlight_colour = LIGHTGREY;
+    container->add_button(std::move(btn), 0, entries.size());
+#endif
 }
 
 static shared_ptr<MenuButton> _make_newgame_button(int num_chars)
@@ -620,7 +669,7 @@ public:
         auto mode_prompt = make_shared<Text>("Choices:");
         mode_prompt->set_margin_for_crt(0, 1, 1, 0);
         mode_prompt->set_margin_for_sdl(0, 0, 10, 0);
-        game_modes_menu = make_shared<OuterMenu>(true, 1, entries.size());
+        game_modes_menu = make_shared<OuterMenu>(true, 1, _game_modes_rows());
         game_modes_menu->set_margin_for_sdl(0, 0, 10, 10);
         game_modes_menu->set_margin_for_crt(0, 0, 1, 0);
         game_modes_menu->descriptions = descriptions;
@@ -759,6 +808,9 @@ private:
         case GAME_TYPE_ARENA:
         case GAME_TYPE_HIGH_SCORES:
         case GAME_TYPE_INSTRUCTIONS:
+#ifdef STEAM_DECK
+        case DECK_UPDATE_ID:
+#endif
             break;
 
         default:
@@ -953,6 +1005,22 @@ void UIStartupMenu::menu_item_activated(int id)
     case GAME_TYPE_HIGH_SCORES:
         show_hiscore_table();
         return;
+
+#ifdef STEAM_DECK
+    case DECK_UPDATE_ID:
+    {
+        if (deck_update_tag.empty())
+        {
+            deck_update_text->set_text(
+                formatted_string("Checking for updates...", WHITE));
+            ui::force_render();
+        }
+        bool started;
+        const string label = deck_update::select(deck_update_tag, started);
+        deck_update_text->set_text(formatted_string(label, WHITE));
+        return;
+    }
+#endif
 
     default:
         // It was a savegame instead
