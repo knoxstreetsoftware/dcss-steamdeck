@@ -17,6 +17,8 @@ The game handles all the buttons itself.
 
 Controls
 Left stick or d-pad: move and attack. Hold the stick to run.
+Tilt the stick a little to aim: arrows around you show the direction.
+Push it further to step. This makes diagonal steps easy.
 Press two d-pad directions together to move diagonally.
 Right stick: look around.
 

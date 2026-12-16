@@ -37,6 +37,11 @@ int poll_due(unsigned int now);
 // What the screen is doing right now.
 context current_context();
 
+// The direction the left stick or d-pad points on the map, for the arrows
+// around the player. `moving` is false while the stick is only tilted a
+// little: aiming, not yet stepping. False when there's nothing to show.
+bool move_aim(direction &dir, bool &moving);
+
 // The legend to draw, in formatted-string markup, or "" for none.
 std::string current_legend();
 

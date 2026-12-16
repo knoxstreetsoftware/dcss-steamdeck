@@ -187,6 +187,7 @@ public:
     void maybe_redraw_screen();
     void render_current_regions();
     void draw_gamepad_legend();
+    void draw_move_arrows();
     // Pixels the legend takes at the bottom of the window, 0 when hidden.
     int gamepad_legend_height() const;
 

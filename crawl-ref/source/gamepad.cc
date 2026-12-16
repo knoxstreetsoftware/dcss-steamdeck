@@ -43,6 +43,7 @@ namespace
 // Stick thresholds, as a fraction of full tilt.
 const double STICK_PRESS   = 0.55; // tilt past this to move
 const double STICK_RELEASE = 0.30; // and back under this to let go
+const double STICK_AIM     = 0.25; // map: show the move arrows from here
 const double TRIGGER_PRESS = 0.50;
 const double TURN_MARGIN   = M_PI / 8 + M_PI / 24; // hysteresis between sectors
 
@@ -80,6 +81,7 @@ struct state_t
     bool dpad_down[4] = { false, false, false, false }; // up right down left
 
     bool inited = false;
+    int shown_aim = -2; // move arrows as last drawn, to redraw on change
 } st;
 
 layer current_layer()
@@ -484,7 +486,7 @@ context current_context()
     }
 }
 
-bool handle_event(const SDL_Event &ev, int &key, bool &redraw)
+static bool _handle_event(const SDL_Event &ev, int &key, bool &redraw)
 {
     key = 0;
     redraw = false;
@@ -595,6 +597,44 @@ bool handle_event(const SDL_Event &ev, int &key, bool &redraw)
     default:
         return false;
     }
+}
+
+bool handle_event(const SDL_Event &ev, int &key, bool &redraw)
+{
+    if (!_handle_event(ev, key, redraw))
+        return false;
+    // Redraw when the move arrows change, also when no key is sent.
+    direction dir;
+    bool moving;
+    const int aim = move_aim(dir, moving) ? dir * 2 + moving : -1;
+    if (aim != st.shown_aim)
+    {
+        st.shown_aim = aim;
+        redraw = true;
+    }
+    return true;
+}
+
+bool move_aim(direction &dir, bool &moving)
+{
+    if (!connected() || current_context() != context::map)
+        return false;
+    for (source s : { SRC_DPAD, SRC_LSTICK })
+    {
+        if (st.src[s].dir != DIR_NONE)
+        {
+            dir = st.src[s].dir;
+            moving = true;
+            return true;
+        }
+    }
+    if (std::hypot(st.lx, st.ly) >= STICK_AIM)
+    {
+        dir = stick_direction(st.lx, st.ly, 0);
+        moving = false;
+        return true;
+    }
+    return false;
 }
 
 int ms_until_due(unsigned int now)

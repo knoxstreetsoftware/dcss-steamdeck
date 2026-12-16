@@ -1,0 +1,20 @@
+# Light tilt up-right shows the arrows; pushing further steps that way.
+wait 3000
+tap a
+wait 3000
+axis lx 0.28
+axis ly -0.28
+wait 400
+shot /out/01-aim.png
+wait 300
+axis lx 0.6
+axis ly -0.6
+wait 200
+shot /out/02-step.png
+wait 300
+axis lx 0
+axis ly 0
+wait 400
+shot /out/03-released.png
+wait 300
+quit

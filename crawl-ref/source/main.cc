@@ -2228,6 +2228,8 @@ static void _show_gamepad_controls()
     fs.set_more();
     fs.add_text("<w>Controls</w>\n\n"
                 "Left stick or d-pad: move and attack. Hold the stick to run.\n"
+                "Tilt the stick a little to aim: arrows around you show the\n"
+                "direction. Push it further to step.\n"
                 "Press two d-pad directions together to move diagonally.\n"
                 "Right stick: look around.\n"
                 "The touchscreen works as a mouse.\n");

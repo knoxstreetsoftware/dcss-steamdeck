@@ -1409,6 +1409,7 @@ void TilesFramework::redraw()
         m_tip_font->render_tooltip(m_mouse.x, m_mouse.y,
                 formatted_string(m_tooltip), min_pos, max_pos);
     }
+    draw_move_arrows();
     draw_gamepad_legend();
     wm->swap_buffers();
 
@@ -1423,6 +1424,83 @@ void TilesFramework::maybe_redraw_screen()
         redraw_screen(false);
         update_screen();
     }
+}
+
+// Pixel arrows for the 8 directions: up and up-right, turned for the rest.
+static const char *_arrow_up[7] = {
+    "...#...",
+    "..###..",
+    ".#####.",
+    "#######",
+    "..###..",
+    "..###..",
+    "..###..",
+};
+static const char *_arrow_up_right[7] = {
+    "..#####",
+    "...####",
+    "..#####",
+    ".###.##",
+    "###...#",
+    ".#.....",
+    ".......",
+};
+
+static bool _arrow_pixel(int dir, int r, int c)
+{
+    // Each quarter turn clockwise: (r, c) came from (6 - c, r).
+    for (int turn = 0; turn < dir / 2; ++turn)
+    {
+        const int pr = 6 - c, pc = r;
+        r = pr;
+        c = pc;
+    }
+    return (dir % 2 ? _arrow_up_right : _arrow_up)[r][c] == '#';
+}
+
+// With a controller, arrows in the 8 squares around the player show which
+// way the left stick or d-pad points, so diagonal steps are easy to aim.
+void TilesFramework::draw_move_arrows()
+{
+    if (in_headless_mode() || ui::has_layout() || !m_region_tile)
+        return;
+    gamepad::direction aim;
+    bool moving;
+    if (!gamepad::move_aim(aim, moving))
+        return;
+
+    coord_def player;
+    m_region_tile->to_screen_coords(you.pos(), &player);
+    const int dx = m_region_tile->dx, dy = m_region_tile->dy;
+    const int px = max(2, min(dx, dy) * 6 / 10 / 7); // size of one pixel
+    static const coord_def offsets[8] = {
+        {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}
+    };
+
+    ShapeBuffer outline, fill;
+    for (int d = 0; d < 8; ++d)
+    {
+        const bool lit = d == aim;
+        const VColour colour = lit ? (moving ? VColour(255, 230, 80, 255)
+                                             : VColour(255, 255, 255, 255))
+                                   : VColour(200, 200, 200, 90);
+        const VColour edge(0, 0, 0, lit ? 230 : 90);
+        const int left = player.x + offsets[d].x * dx + (dx - 7 * px) / 2;
+        const int top  = player.y + offsets[d].y * dy + (dy - 7 * px) / 2;
+        for (int r = 0; r < 7; ++r)
+            for (int c = 0; c < 7; ++c)
+            {
+                if (!_arrow_pixel(d, r, c))
+                    continue;
+                const float x = left + c * px, y = top + r * px;
+                outline.add(x - 1, y - 1, x + px + 1, y + px + 1, edge);
+                fill.add(x, y, x + px, y + px, colour);
+            }
+    }
+    glmanager->reset_scissor();
+    glmanager->reset_transform();
+    outline.draw();
+    fill.draw();
 }
 
 // The controller button legend: a box along the bottom of the map, or of the
