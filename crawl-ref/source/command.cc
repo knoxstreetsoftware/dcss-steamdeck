@@ -6,6 +6,7 @@
 #include "AppHdr.h"
 
 #include "command.h"
+#include "deck-update.h"
 
 #include <cctype>
 #include <cinttypes>
@@ -87,7 +88,12 @@ static const char *features[] =
 
 static string _get_version_information()
 {
-    string result = string("This is <w>" CRAWL " ") + Version::Long
+    string result = string("This is <w>" CRAWL " ")
+#ifdef STEAM_DECK
+        + deck_update::version_label(true)
+#else
+        + Version::Long
+#endif
         + " (" CRAWL_BUILD_NAME ")</w>";
     return result;
 }

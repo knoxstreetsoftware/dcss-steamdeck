@@ -6,6 +6,7 @@
 #include "AppHdr.h"
 
 #include "chardump.h"
+#include "deck-update.h"
 
 #include <string>
 #include <cctype>
@@ -213,7 +214,11 @@ static void _sdump_header(dump_params &par)
     else
         type += " DCSS";
 
+#ifdef STEAM_DECK
+    par.text += " " + type + " version " + deck_update::version_label(true);
+#else
     par.text += " " + type + " version " + Version::Long;
+#endif
 #ifdef USE_TILE_LOCAL
     par.text += " (tiles)";
 #elif defined(USE_TILE_WEB)

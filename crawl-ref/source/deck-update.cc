@@ -16,6 +16,7 @@
 #include "initfile.h"
 #include "stringutil.h"
 #include "syscalls.h"
+#include "version.h"
 
 namespace deck_update
 {
@@ -36,6 +37,21 @@ bool is_release()
     // No VERSION.txt, or a version with a commit hash: built from source.
     const std::string current = _first_line("VERSION.txt");
     return !current.empty() && current.find("-g") == std::string::npos;
+}
+
+std::string version_label(bool full)
+{
+    std::string label = full ? Version::Long : Version::Short;
+    const std::string tag = _first_line("VERSION.txt");
+    std::string ours;
+    const std::string upstream = std::string("v") + Version::Short + "-";
+    if (tag.empty())
+        ours = "built from source";
+    else if (tag.compare(0, upstream.size(), upstream) == 0)
+        ours = tag.substr(upstream.size());
+    else
+        ours = tag[0] == 'v' ? tag.substr(1) : tag;
+    return label + " for Steam Deck (" + ours + ")";
 }
 
 std::string available()

@@ -2064,7 +2064,13 @@ public:
         action_cycle = Menu::CYCLE_NONE;
         menu_action  = Menu::ACT_EXECUTE;
         set_title(new MenuEntry(
-            string("<w>" CRAWL " ") + Version::Long + "</w>",
+            string("<w>" CRAWL " ")
+#ifdef STEAM_DECK
+            + deck_update::version_label()
+#else
+            + Version::Long
+#endif
+            + "</w>",
             MEL_TITLE));
         on_single_selection = [this](const MenuEntry& item)
         {

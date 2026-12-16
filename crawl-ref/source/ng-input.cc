@@ -1,6 +1,7 @@
 #include "AppHdr.h"
 
 #include "ng-input.h"
+#include "deck-update.h"
 
 #include <cwctype>
 
@@ -17,7 +18,13 @@
 formatted_string opening_screen()
 {
     string msg =
-    "<yellow>Hello, welcome to " CRAWL " " + string(Version::Long) + "!</yellow>\n"
+    "<yellow>Hello, welcome to " CRAWL " "
+#ifdef STEAM_DECK
+    + deck_update::version_label()
+#else
+    + string(Version::Long)
+#endif
+    + "!</yellow>\n"
     "<brown>" CRAWL_COPYRIGHT;
 
     return formatted_string::parse_string(msg);

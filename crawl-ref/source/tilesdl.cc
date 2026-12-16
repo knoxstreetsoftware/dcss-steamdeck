@@ -1,6 +1,7 @@
 #include "AppHdr.h"
 
 #ifdef USE_TILE_LOCAL
+#include "deck-update.h"
 
 #include "tilesdl.h"
 
@@ -381,7 +382,11 @@ bool TilesFramework::initialise()
 #endif
     "dat/tiles/stone_soup_icon-512x512.png";
 
+#ifdef STEAM_DECK
+    string title = string(CRAWL " ") + deck_update::version_label();
+#else
     string title = string(CRAWL " ") + Version::Long;
+#endif
 
     // Do our initialization here.
 

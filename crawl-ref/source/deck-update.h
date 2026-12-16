@@ -19,6 +19,11 @@ bool is_release();
 // The newest release's tag, if it's newer than this one, else "".
 std::string available();
 
+// The version to show players: "0.35.0 for Steam Deck (deck5)", from the
+// upstream version and VERSION.txt. `full` keeps git's commit details in
+// the upstream part, for bug reports.
+std::string version_label(bool full = false);
+
 // "downloading", "ready", "failed", or "" for the given tag.
 std::string state(const std::string &tag);
 
