@@ -323,6 +323,7 @@ public:
     // Index of the highlighted item, or -1.
     int hovered() const { return last_hovered; }
     void set_tag(const string& t) { tag = t; }
+    const string &get_tag() const { return tag; }
 
     bool minus_is_command() const;
     // Sets a replacement for the default -more- string.

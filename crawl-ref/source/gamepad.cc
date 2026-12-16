@@ -320,8 +320,11 @@ int resolve(int key)
     {
         // Yes/no popups start on the safe answer. A picks whatever is
         // highlighted, so saying yes takes a deliberate move first.
+        // A question asked inside a menu (acquirement, shops) has no Yes
+        // and No to highlight, and Enter there means the default, often
+        // No; only the yes/no popup itself takes Enter.
         const Menu *m = Menu::top_open_menu();
-        if (m && m->hovered() >= 0)
+        if (m && m->get_tag() == "prompt" && m->hovered() >= 0)
             return CK_ENTER;
         return 'Y';
     }

@@ -1,0 +1,33 @@
+# Read acquirement and choose with the pad: A picks, A again says yes.
+wait 3000
+tap a
+wait 3000
+key &
+wait 500
+text wiz
+key enter
+wait 500
+text %
+wait 300
+text scroll of acquirement
+key enter
+wait 500
+key ,
+wait 800
+key r
+wait 800
+shot /out/01-read.png
+tap a
+wait 800
+shot /out/02-kind.png
+tap a
+wait 1200
+shot /out/03-items.png
+tap a
+wait 800
+shot /out/04-asked.png
+tap a
+wait 1200
+shot /out/05-acquired.png
+wait 500
+quit
