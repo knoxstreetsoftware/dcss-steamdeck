@@ -1,0 +1,23 @@
+# Hold the stick: one step, then keep walking until released or a monster
+# comes into view.
+wait 3000
+tap a
+wait 3000
+shot /out/01-start.png
+wait 300
+axis lx 0
+axis ly -1
+wait 1500
+shot /out/02-holding.png
+wait 300
+axis ly 0
+wait 500
+shot /out/03-released.png
+wait 300
+axis ly 1
+wait 1500
+axis ly 0
+wait 500
+shot /out/04-back.png
+wait 300
+quit

@@ -50,7 +50,8 @@ const double TURN_MARGIN   = M_PI / 8 + M_PI / 24; // hysteresis between sectors
 // Timings, in milliseconds.
 const unsigned int STICK_SETTLE  = 30;  // let a flick finish before reading
 const unsigned int DPAD_CHORD    = 60;  // two d-pad presses this close = diagonal
-const unsigned int RUN_AFTER     = 400; // hold to run on the map
+const unsigned int WALK_DELAY    = 300; // map: hold to keep walking, first
+const unsigned int WALK_RATE     = 140; //   step and after that
 const unsigned int REPEAT_DELAY  = 300; // menus and cursors: first repeat
 const unsigned int REPEAT_RATE   = 90;  //   and after that
 const unsigned int LOOK_DELAY    = 150; // right stick: look, then move cursor
@@ -66,7 +67,7 @@ struct holder
     unsigned int pending_at = 0;
     unsigned int held_at = 0;
     unsigned int next_repeat = 0;
-    bool ran = false;           // map: already turned into a run
+    bool stopped = false;       // map: walking stopped for a monster
 };
 
 struct state_t
@@ -252,9 +253,11 @@ int begin_hold(source src, direction dir, unsigned int now)
     h.dir = dir;
     h.pending = DIR_NONE;
     h.held_at = now;
-    h.ran = false;
+    h.stopped = false;
     const int key = direction_for(src, dir, false);
-    h.next_repeat = now + (key == 'x' ? LOOK_DELAY : REPEAT_DELAY);
+    h.next_repeat = now + (key == 'x' ? LOOK_DELAY
+                           : current_context() == context::map ? WALK_DELAY
+                           : REPEAT_DELAY);
     return key;
 }
 
@@ -377,14 +380,18 @@ int due_key(source src, unsigned int now)
     const context ctx = current_context();
     if (ctx == context::map)
     {
-        if (src == SRC_RSTICK)
+        // Holding keeps walking a step at a time, like a held key. It
+        // stops for good when a monster is in view, so holding the stick
+        // never walks you into a fight; tilt again to step or attack.
+        if (src == SRC_RSTICK || h.stopped || now < h.next_repeat)
             return 0;
-        if (!h.ran && now - h.held_at >= RUN_AFTER)
+        if (there_are_monsters_nearby(true, true, false))
         {
-            h.ran = true;
-            return direction_for(src, h.dir, true);
+            h.stopped = true;
+            return 0;
         }
-        return 0;
+        h.next_repeat = now + WALK_RATE;
+        return direction_for(src, h.dir, false);
     }
     if (repeats_direction(ctx) && now >= h.next_repeat)
     {
@@ -404,9 +411,9 @@ unsigned int due_time(source src)
     const context ctx = current_context();
     if (ctx == context::map)
     {
-        if (src == SRC_RSTICK || h.ran)
+        if (src == SRC_RSTICK || h.stopped)
             return 0;
-        return h.held_at + RUN_AFTER;
+        return h.next_repeat;
     }
     if (repeats_direction(ctx))
         return h.next_repeat;

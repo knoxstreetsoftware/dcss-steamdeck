@@ -73,7 +73,7 @@ All in `crawl-ref/source/`:
   legend text. No SDL or game state, so it's unit tested.
 - `gamepad.{h,cc}`: reads SDL game controllers, works out what's on screen
   (map, aiming, menu, yes/no, typing), handles sticks, d-pad diagonals,
-  hold-to-run and repeats, and turns it all into key presses.
+  hold-to-walk and repeats, and turns it all into key presses.
 - `windowmanager-sdl.cc`: controller events go through `wait_event`.
 - `main.cc`: the Menu-button command list (`CMD_DECK_MENU`, also F2) and the
   Controls screen.

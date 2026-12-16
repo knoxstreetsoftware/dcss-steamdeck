@@ -1472,7 +1472,7 @@ void TilesFramework::draw_move_arrows()
     coord_def player;
     m_region_tile->to_screen_coords(you.pos(), &player);
     const int dx = m_region_tile->dx, dy = m_region_tile->dy;
-    const int px = max(2, min(dx, dy) * 6 / 10 / 7); // size of one pixel
+    const int px = max(1, min(dx, dy) * 4 / 10 / 7); // size of one pixel
     static const coord_def offsets[8] = {
         {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}
     };

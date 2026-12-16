@@ -2227,7 +2227,8 @@ static void _show_gamepad_controls()
     formatted_scroller fs(FS_PREWRAPPED_TEXT);
     fs.set_more();
     fs.add_text("<w>Controls</w>\n\n"
-                "Left stick or d-pad: move and attack. Hold the stick to run.\n"
+                "Left stick or d-pad: move and attack. Hold to keep walking;\n"
+                "it stops when an enemy comes into view.\n"
                 "Tilt the stick a little to aim: arrows around you show the\n"
                 "direction. Push it further to step.\n"
                 "Press two d-pad directions together to move diagonally.\n"

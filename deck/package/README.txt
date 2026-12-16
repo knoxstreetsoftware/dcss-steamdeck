@@ -16,7 +16,8 @@ Leave the controller layout in Steam on its default (Gamepad).
 The game handles all the buttons itself.
 
 Controls
-Left stick or d-pad: move and attack. Hold the stick to run.
+Left stick or d-pad: move and attack. Hold to keep walking;
+it stops when an enemy comes into view.
 Tilt the stick a little to aim: arrows around you show the direction.
 Push it further to step. This makes diagonal steps easy.
 Press two d-pad directions together to move diagonally.
