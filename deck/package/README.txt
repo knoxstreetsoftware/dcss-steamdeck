@@ -9,6 +9,9 @@ Install
 3. In Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and click Add.
 4. Back in Gaming Mode, it's in your library under Non-Steam.
 
+The game adds its library art to Steam the first time you play it.
+It shows after Steam restarts.
+
 Leave the controller layout in Steam on its default (Gamepad).
 The game handles all the buttons itself.
 
