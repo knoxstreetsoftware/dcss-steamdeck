@@ -11,6 +11,10 @@
 #include "hints.h"
 #include "libutil.h"
 #include "macro.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+# include "menu.h"
+#endif
 #include "message.h"
 #include "monster.h"
 #include "notes.h"
@@ -71,6 +75,33 @@ static void _handle_stat_change(stat_type stat);
  *
  * @return Whether the stat was actually increased (HUPs can interrupt this).
  */
+#ifdef USE_TILE_LOCAL
+// The stat choice as a menu, for players on a controller. Returns 'S', 'I',
+// 'D', or ESCAPE.
+static int _stat_gain_menu(int statgain)
+{
+    Menu menu(MF_SINGLESELECT | MF_ARROWS_SELECT | MF_INIT_HOVER
+              | MF_ALLOW_FORMATTING);
+    menu.set_title(new MenuEntry(make_stringf(
+        "<w>Increase which attribute? (+%d)</w>", statgain), MEL_TITLE));
+    const pair<int, stat_type> stats[] =
+    {
+        { 'S', STAT_STR }, { 'I', STAT_INT }, { 'D', STAT_DEX },
+    };
+    for (const auto &s : stats)
+    {
+        menu.add_entry(new MenuEntry(make_stringf("%s (now %d)",
+                                     stat_desc(s.second, SD_NAME),
+                                     innate_stat(s.second)),
+                                     MEL_ITEM, 1, s.first));
+    }
+    vector<MenuEntry*> sel = menu.show();
+    if (sel.empty() || sel[0]->hotkeys.empty())
+        return ESCAPE;
+    return sel[0]->hotkeys[0];
+}
+#endif
+
 bool attribute_increase()
 {
     const bool need_caps = Options.easy_confirm != easy_confirm_type::all;
@@ -111,6 +142,10 @@ bool attribute_increase()
             clua.fnreturns(">s", &result);
             keyin = toupper_safe(result[0]);
         }
+#ifdef USE_TILE_LOCAL
+        else if (gamepad::connected())
+            keyin = _stat_gain_menu(statgain);
+#endif
         else
         {
             while ((keyin = getchm()) == CK_REDRAW)

@@ -186,6 +186,7 @@ public:
 
     void maybe_redraw_screen();
     void render_current_regions();
+    void draw_gamepad_legend();
 
     void place_cursor(cursor_type type, const coord_def &gc);
     void clear_text_tags(text_tag_type type);

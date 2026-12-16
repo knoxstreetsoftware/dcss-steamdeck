@@ -11,6 +11,7 @@
 #include "coord.h"
 #include "env.h"
 #include "files.h"
+#include "gamepad.h"
 #include "glwrapper.h"
 #include "libutil.h"
 #include "map-knowledge.h"
@@ -21,6 +22,7 @@
 #include "output.h"
 #include "player.h"
 #include "state.h"
+#include "stringutil.h"
 #include "rltiles/tiledef-dngn.h"
 #include "rltiles/tiledef-gui.h"
 #include "rltiles/tiledef-main.h"
@@ -1358,6 +1360,7 @@ void TilesFramework::redraw()
         m_tip_font->render_tooltip(m_mouse.x, m_mouse.y,
                 formatted_string(m_tooltip), min_pos, max_pos);
     }
+    draw_gamepad_legend();
     wm->swap_buffers();
 
     m_last_tick_redraw = wm->get_ticks();
@@ -1371,6 +1374,58 @@ void TilesFramework::maybe_redraw_screen()
         redraw_screen(false);
         update_screen();
     }
+}
+
+// The controller button legend: a box along the bottom of the map, or of the
+// window when something is open on top.
+void TilesFramework::draw_gamepad_legend()
+{
+    if (in_headless_mode() || !m_tip_font)
+        return;
+    const string text = gamepad::current_legend();
+    if (text.empty())
+        return;
+
+    const int margin = 10;
+    const int max_width = m_windowsz.x - 4 * margin;
+
+    // Wrap between entries, which are separated by two spaces.
+    vector<string> parts = split_string("  ", text, false, false);
+    string wrapped, line;
+    for (const string &part : parts)
+    {
+        const string candidate = line.empty() ? part : line + "   " + part;
+        if (!line.empty() && static_cast<int>(m_tip_font->string_width(
+                formatted_string::parse_string(candidate))) > max_width)
+        {
+            wrapped += (wrapped.empty() ? "" : "\n") + line;
+            line = part;
+        }
+        else
+            line = candidate;
+    }
+    if (!line.empty())
+        wrapped += (wrapped.empty() ? "" : "\n") + line;
+
+    const formatted_string fs = formatted_string::parse_string(wrapped);
+    const int height = m_tip_font->string_height(fs);
+
+    int left = margin, bottom = m_windowsz.y - margin;
+    if (!ui::has_layout() && m_region_tile
+        && gamepad::current_context() != gamepad::context::more)
+    {
+        // tile_iw/ih are the visible part; the region itself runs past
+        // the edges to keep the player centred.
+        left = margin;
+        bottom = m_region_tile->tile_ih - 2 * margin;
+    }
+    const int top = bottom - height;
+
+    glmanager->reset_scissor();
+    glmanager->reset_transform();
+    // render_tooltip puts text 15 left and 20 below the point it is given.
+    m_tip_font->render_tooltip(left + 15, top - 20, fs, coord_def(0, 0),
+                               m_windowsz);
 }
 
 void TilesFramework::render_current_regions()

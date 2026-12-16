@@ -26,6 +26,8 @@
 
 #include "cio.h"
 #include "files.h"
+#include "gamepad.h"
+#include "gamepad-test.h"
 #include "glwrapper.h"
 #include "libutil.h"
 #include "options.h"
@@ -446,6 +448,7 @@ SDLWrapper::~SDLWrapper()
         SDL_GL_DeleteContext(m_context);
     if (m_window)
         SDL_DestroyWindow(m_window);
+    gamepad::shutdown();
     SDL_Quit();
 }
 
@@ -457,6 +460,7 @@ int SDLWrapper::init(coord_def *m_windowsz)
         printf("Failed to initialise SDL: %s\n", SDL_GetError());
         return false;
     }
+    gamepad::init();
 
     int cur_display;
 #ifdef __ANDROID__
@@ -929,6 +933,17 @@ int SDLWrapper::send_textinput(wm_event *event)
     return 1;
 }
 
+static int _gamepad_key(wm_event *event, int key)
+{
+    event->type = WME_KEYDOWN;
+    event->key.state = 1;
+    event->key.keysym.scancode = 0;
+    event->key.keysym.key_mod = 0;
+    event->key.keysym.unicode = key;
+    event->key.keysym.sym = key;
+    return 1;
+}
+
 int SDLWrapper::wait_event(wm_event *event, int timeout)
 {
     SDL_Event sdlevent;
@@ -943,8 +958,62 @@ int SDLWrapper::wait_event(wm_event *event, int timeout)
         // event below.
     }
 
-    if (!SDL_WaitEventTimeout(&sdlevent, timeout))
-        return 0;
+    // Controller input becomes key presses here. Held directions and d-pad
+    // chords need a wake-up of their own, so wait no longer than that.
+    const unsigned int start = SDL_GetTicks();
+    while (true)
+    {
+        unsigned int now = SDL_GetTicks();
+        if (gamepad_test::active())
+        {
+            bool shot = false;
+            gamepad_test::poll(now, shot);
+            if (shot)
+            {
+                event->type = WME_EXPOSE;
+                return 1;
+            }
+        }
+        if (int key = gamepad::poll_due(now))
+            return _gamepad_key(event, key);
+
+        int wait = timeout;
+        if (timeout != INT_MAX)
+        {
+            const int elapsed = static_cast<int>(now - start);
+            if (elapsed >= timeout && timeout > 0)
+                return 0;
+            wait = max(0, timeout - elapsed);
+        }
+        int due = gamepad::ms_until_due(now);
+        const int test_due = gamepad_test::ms_until_due(now);
+        if (test_due >= 0 && (due < 0 || test_due < due))
+            due = test_due;
+        const bool woke_for_pad = due >= 0 && due < wait;
+        if (woke_for_pad)
+            wait = due;
+
+        if (!SDL_WaitEventTimeout(&sdlevent, wait))
+        {
+            if (woke_for_pad)
+                continue;
+            return 0;
+        }
+
+        int key = 0;
+        bool redraw = false;
+        if (!gamepad::handle_event(sdlevent, key, redraw))
+            break;
+        if (key)
+            return _gamepad_key(event, key);
+        if (redraw)
+        {
+            event->type = WME_EXPOSE;
+            return 1;
+        }
+        if (timeout == 0)
+            return 0;
+    }
 
     if (sdlevent.type != SDL_TEXTINPUT)
         prev_keycode = 0;
@@ -1061,6 +1130,11 @@ void SDLWrapper::remove_timer(unsigned int& timer_id)
 
 void SDLWrapper::swap_buffers()
 {
+    {
+        int w = 0, h = 0;
+        SDL_GL_GetDrawableSize(m_window, &w, &h);
+        gamepad_test::before_swap(w, h);
+    }
     SDL_GL_SwapWindow(m_window);
 }
 
@@ -1130,7 +1204,13 @@ bool SDLWrapper::next_event_is(wm_event_type type)
     // Note: this returns -1 for error.
     int count = SDL_PeepEvents(&store, 1, SDL_PEEKEVENT, event, event);
     if (type == WME_KEYDOWN)
+    {
         count += SDL_PeepEvents(&store, 1, SDL_PEEKEVENT, SDL_TEXTINPUT, SDL_TEXTINPUT);
+        // A controller button stops explore, travel and rest like a key.
+        count += SDL_PeepEvents(&store, 1, SDL_PEEKEVENT,
+                                SDL_CONTROLLERBUTTONDOWN,
+                                SDL_CONTROLLERBUTTONDOWN);
+    }
     ASSERT(count >= 0);
 
     return count != 0;

@@ -67,6 +67,8 @@
 #include "evoke.h"
 #include "fight.h"
 #include "files.h"
+#include "gamepad.h"
+#include "scroller.h"
 #include "fineff.h"
 #include "god-abil.h"
 #include "god-companions.h"
@@ -2108,6 +2110,170 @@ public:
     }
 };
 
+#ifdef USE_TILE_LOCAL
+// Every controller layout, for the Controls screen.
+static void _show_gamepad_controls()
+{
+    using namespace gamepad;
+    struct page { context ctx; layer lyr; const char *title; };
+    static const page pages[] =
+    {
+        { context::map,       LAYER_BASE, "Playing" },
+        { context::map,       LAYER_LT,   "Hold L2" },
+        { context::map,       LAYER_RT,   "Hold R2" },
+        { context::target,    LAYER_BASE, "Aiming and looking" },
+        { context::levelmap,  LAYER_BASE, "Map (L3)" },
+        { context::menu,      LAYER_BASE, "Menus" },
+        { context::multimenu, LAYER_BASE, "Picking several items" },
+        { context::prompt,    LAYER_BASE, "Typing" },
+    };
+
+    formatted_scroller fs(FS_PREWRAPPED_TEXT);
+    fs.set_more();
+    fs.add_text("<w>Controls</w>\n\n"
+                "Left stick or d-pad: move and attack. Hold the stick to run.\n"
+                "Press two d-pad directions together to move diagonally.\n"
+                "Right stick: look around.\n"
+                "The touchscreen works as a mouse.\n");
+    for (const page &p : pages)
+    {
+        fs.add_text(string("\n<yellow>") + p.title + "</yellow>\n");
+        for (int b = 0; b < static_cast<int>(button::count); ++b)
+        {
+            const button btn = static_cast<button>(b);
+            const string label = label_for(p.ctx, p.lyr, btn);
+            if (label.empty())
+                continue;
+            fs.add_text(make_stringf("  %-6s %s\n", button_name(btn),
+                                     label.c_str()));
+        }
+    }
+    fs.add_text("\nSteam + X opens the on-screen keyboard anywhere.\n");
+    fs.show();
+}
+
+// The controller's Menu button: every common command in one list.
+class DeckMenu : public Menu
+{
+public:
+    enum extra { EXTRA_NONE, EXTRA_CONTROLS, EXTRA_HINTS, EXTRA_KEYBOARD };
+
+    class DeckEntry : public MenuEntry
+    {
+    public:
+        DeckEntry(const string &label, command_type c, extra e = EXTRA_NONE)
+            : MenuEntry(label, MEL_ITEM, 1, 0), cmd(c), what(e)
+        {
+            if (cmd != CMD_NO_CMD && tileidx_command(cmd) != TILEG_TODO)
+                add_tile(tileidx_command(cmd));
+        }
+        command_type cmd;
+        extra what;
+    };
+
+    command_type cmd = CMD_NO_CMD;
+    extra what = EXTRA_NONE;
+
+    DeckMenu()
+        : Menu(MF_SINGLESELECT | MF_ALLOW_FORMATTING | MF_ARROWS_SELECT
+               | MF_WRAP | MF_INIT_HOVER)
+    {
+        set_tag("deck_menu");
+        action_cycle = Menu::CYCLE_NONE;
+        menu_action  = Menu::ACT_EXECUTE;
+        set_title(new MenuEntry("<w>Commands</w>", MEL_TITLE));
+        on_single_selection = [this](const MenuEntry& item)
+        {
+            if (auto e = dynamic_cast<const DeckEntry *>(&item))
+            {
+                cmd = e->cmd;
+                what = e->what;
+            }
+            return false;
+        };
+
+        section("Use");
+        add("Use an ability", CMD_USE_ABILITY);
+        add("Cast a spell", CMD_CAST_SPELL);
+        add("Learn a spell", CMD_MEMORISE_SPELL);
+        add("Fire", CMD_FIRE);
+        add("Choose what to fire", CMD_QUIVER_ITEM);
+        add("Drink", CMD_QUAFF);
+        add("Read", CMD_READ);
+        add("Evoke", CMD_EVOKE);
+        add("Equip", CMD_EQUIP);
+        add("Unequip", CMD_UNEQUIP);
+        add("Pick up", CMD_PICKUP);
+        add("Drop", CMD_DROP);
+        add("Inscribe an item", CMD_INSCRIBE_ITEM);
+
+        section("Move");
+        add("Explore", CMD_EXPLORE);
+        add("Rest", CMD_REST);
+        add("Wait a turn", CMD_WAIT);
+        add("Travel to another level", CMD_INTERLEVEL_TRAVEL);
+        add("Map", CMD_DISPLAY_MAP);
+        add("Search for items and places", CMD_SEARCH_STASHES);
+        add("Go up stairs", CMD_GO_UPSTAIRS);
+        add("Go down stairs", CMD_GO_DOWNSTAIRS);
+        add("Open a door", CMD_OPEN_DOOR);
+        add("Close a door", CMD_CLOSE_DOOR);
+        add("Shout or command allies", CMD_SHOUT);
+
+        section("Info");
+        add("Inventory", CMD_DISPLAY_INVENTORY);
+        add("Character", CMD_RESISTS_SCREEN);
+        add("Skills", CMD_DISPLAY_SKILLS);
+        add("Spells", CMD_DISPLAY_SPELLS);
+        add("Religion", CMD_DISPLAY_RELIGION);
+        add("Mutations", CMD_DISPLAY_MUTATIONS);
+        add("Dungeon overview", CMD_DISPLAY_OVERMAP);
+        add("Runes", CMD_DISPLAY_RUNES);
+        add("Known items", CMD_DISPLAY_KNOWN_OBJECTS);
+        add("Message log", CMD_REPLAY_MESSAGES);
+        add("Look around", CMD_LOOK_AROUND);
+
+        section("Game");
+        add("Controls", CMD_NO_CMD, EXTRA_CONTROLS);
+        add(Options.gamepad_hints ? "Hide button hints" : "Show button hints",
+            CMD_NO_CMD, EXTRA_HINTS);
+        add("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD);
+        add("Game menu: save, help, quit", CMD_GAME_MENU);
+    }
+
+private:
+    void section(const string &name)
+    {
+        add_entry(new MenuEntry("<yellow>" + name + "</yellow>",
+                                MEL_SUBTITLE));
+    }
+    void add(const string &label, command_type c, extra e = EXTRA_NONE)
+    {
+        add_entry(new DeckEntry(label, c, e));
+    }
+};
+
+static command_type _deck_menu()
+{
+    DeckMenu m;
+    m.show();
+    switch (m.what)
+    {
+    case DeckMenu::EXTRA_CONTROLS:
+        _show_gamepad_controls();
+        return CMD_NO_CMD;
+    case DeckMenu::EXTRA_HINTS:
+        Options.gamepad_hints = !Options.gamepad_hints;
+        return CMD_NO_CMD;
+    case DeckMenu::EXTRA_KEYBOARD:
+        gamepad::open_keyboard();
+        return CMD_NO_CMD;
+    default:
+        return m.cmd;
+    }
+}
+#endif
+
 // Note that in some actions, you don't want to clear afterwards.
 // e.g. list_jewellery, etc.
 // calling this directly will not record the command for later replay; if you
@@ -2124,6 +2290,19 @@ void process_command(command_type cmd, command_type prev_cmd)
             return;
         cmd = m.cmd;
     }
+#ifdef USE_TILE_LOCAL
+    if (cmd == CMD_DECK_MENU)
+    {
+        cmd = _deck_menu();
+        if (cmd == CMD_NO_CMD)
+            return;
+        if (cmd == CMD_GAME_MENU)
+        {
+            process_command(cmd, prev_cmd);
+            return;
+        }
+    }
+#endif
 
     switch (cmd)
     {

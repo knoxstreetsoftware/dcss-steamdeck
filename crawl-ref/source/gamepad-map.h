@@ -1,0 +1,106 @@
+/**
+ * @file
+ * @brief Gamepad button layout: which key each button sends on each screen.
+ *
+ * Pure tables and functions with no SDL or game state, so they can be unit
+ * tested. gamepad.cc reads the controller, works out the context and layer,
+ * and turns the results into key presses.
+**/
+
+#pragma once
+
+#include <string>
+
+namespace gamepad
+{
+
+enum class button
+{
+    a, b, x, y,
+    lb, rb,          // shoulders
+    lt, rt,          // triggers (analog in SDL, treated as buttons)
+    back, start,
+    l3, r3,          // stick clicks
+    up, down, left, right, // d-pad
+    count
+};
+
+// What the screen is doing, which decides what the buttons mean.
+enum class context
+{
+    map,        // normal play
+    target,     // aiming a spell or missile, or looking around (x)
+    levelmap,   // the X overview map
+    menu,       // a single-choice menu
+    multimenu,  // a menu where several items can be chosen
+    popup,      // any other window: descriptions, help, main menu
+    prompt,     // typing a line of text or a number
+    yesno,      // a yes/no question
+    more,       // a --more-- prompt
+    count
+};
+
+// Which trigger is held. Only the map uses the trigger layers.
+enum layer
+{
+    LAYER_BASE,
+    LAYER_LT,
+    LAYER_RT,
+    LAYER_COUNT
+};
+
+// Results of key_for() that are not plain keys. They are resolved by
+// gamepad.cc, which can see game state. All are below every CK_ value.
+enum special_key
+{
+    GP_NONE        = 0,
+    GP_INTERACT    = -100000, // stairs, shop, altar, items here
+    GP_REST        = -100001, // rest, or wait a turn if enemies are in view
+    GP_KEYBOARD    = -100002, // open the Steam on-screen keyboard
+    GP_CONFIRM     = -100003, // yes/no: the highlighted answer, else yes
+};
+
+bool is_special(int key);
+
+// Eight directions, clockwise from up.
+enum direction
+{
+    DIR_NONE = -1,
+    DIR_UP, DIR_UP_RIGHT, DIR_RIGHT, DIR_DOWN_RIGHT,
+    DIR_DOWN, DIR_DOWN_LEFT, DIR_LEFT, DIR_UP_LEFT,
+    DIR_COUNT
+};
+
+// The key a button sends. GP_NONE if it does nothing here.
+int key_for(context ctx, layer lyr, button btn);
+
+// The key a direction sends. `run` asks for the long version: running on the
+// map, jumping on the level map. Menus have only four directions; diagonals
+// there return GP_NONE.
+int direction_key(context ctx, direction dir, bool run);
+
+// Direction for a stick position. x and y are -1..1 with y down. Returns
+// DIR_NONE inside the dead zone.
+direction stick_direction(double x, double y, double deadzone);
+
+// Combine two d-pad directions pressed together into a diagonal.
+direction combine_dpad(direction first, direction second);
+
+// Does this context hold a stick direction to repeat it (menus, cursors)?
+// The map instead turns a long hold into a run.
+bool repeats_direction(context ctx);
+
+// Do two d-pad presses close together make a diagonal here?
+bool dpad_chords(context ctx);
+
+// Short label for what a button does, "" if nothing. Used by the legend.
+std::string label_for(context ctx, layer lyr, button btn);
+
+// Short name of a button, as printed on the Steam Deck.
+const char *button_name(button btn);
+
+// One-line legend for the current screen, in DCSS formatted-string markup.
+// `full` lists every mapped button instead of the common ones.
+std::string legend(context ctx, layer lyr, bool full);
+
+}

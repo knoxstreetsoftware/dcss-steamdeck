@@ -1,0 +1,636 @@
+/**
+ * @file
+ * @brief Gamepad input for local tiles. See gamepad.h.
+**/
+
+#include "AppHdr.h"
+
+#ifdef USE_TILE_LOCAL
+#ifdef USE_SDL
+
+#include "gamepad.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <cstdio>
+#include <cmath>
+#include <vector>
+
+#ifdef TARGET_COMPILER_VC
+# include <SDL.h>
+#else
+# include <SDL2/SDL.h>
+#endif
+
+#include "cio.h"
+#include "env.h"
+#include "gamepad-test.h"
+#include "libutil.h"
+#include "menu.h"
+#include "nearby-danger.h"
+#include "options.h"
+#include "player.h"
+#include "state.h"
+#include "terrain.h"
+#include "ui.h"
+
+namespace gamepad
+{
+
+namespace
+{
+
+// Stick thresholds, as a fraction of full tilt.
+const double STICK_PRESS   = 0.55; // tilt past this to move
+const double STICK_RELEASE = 0.30; // and back under this to let go
+const double TRIGGER_PRESS = 0.50;
+const double TURN_MARGIN   = M_PI / 8 + M_PI / 24; // hysteresis between sectors
+
+// Timings, in milliseconds.
+const unsigned int STICK_SETTLE  = 30;  // let a flick finish before reading
+const unsigned int DPAD_CHORD    = 60;  // two d-pad presses this close = diagonal
+const unsigned int RUN_AFTER     = 400; // hold to run on the map
+const unsigned int REPEAT_DELAY  = 300; // menus and cursors: first repeat
+const unsigned int REPEAT_RATE   = 90;  //   and after that
+const unsigned int LOOK_DELAY    = 150; // right stick: look, then move cursor
+const unsigned int SWITCH_IDLE   = 1000; // ignore a second pad unless idle
+
+enum source { SRC_LSTICK, SRC_RSTICK, SRC_DPAD, SRC_COUNT };
+
+// One thing that can hold a direction.
+struct holder
+{
+    direction dir = DIR_NONE;   // held direction, once sent
+    direction pending = DIR_NONE; // waiting for settle or chord
+    unsigned int pending_at = 0;
+    unsigned int held_at = 0;
+    unsigned int next_repeat = 0;
+    bool ran = false;           // map: already turned into a run
+};
+
+struct state_t
+{
+    std::vector<SDL_GameController*> pads;
+    SDL_JoystickID active = -1;
+    unsigned int active_at = 0;
+
+    holder src[SRC_COUNT];
+    double lx = 0, ly = 0, rx = 0, ry = 0;
+    bool lt = false, rt = false;
+    bool dpad_down[4] = { false, false, false, false }; // up right down left
+
+    bool inited = false;
+} st;
+
+layer current_layer()
+{
+    if (st.lt && !st.rt)
+        return LAYER_LT;
+    if (st.rt && !st.lt)
+        return LAYER_RT;
+    return LAYER_BASE;
+}
+
+direction dpad_dir(int i)
+{
+    static const direction dirs[4] = { DIR_UP, DIR_RIGHT, DIR_DOWN, DIR_LEFT };
+    return dirs[i];
+}
+
+int dpad_index(Uint8 sdl_button)
+{
+    switch (sdl_button)
+    {
+    case SDL_CONTROLLER_BUTTON_DPAD_UP:    return 0;
+    case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return 1;
+    case SDL_CONTROLLER_BUTTON_DPAD_DOWN:  return 2;
+    case SDL_CONTROLLER_BUTTON_DPAD_LEFT:  return 3;
+    default: return -1;
+    }
+}
+
+bool to_button(Uint8 sdl_button, button &out)
+{
+    switch (sdl_button)
+    {
+    case SDL_CONTROLLER_BUTTON_A:             out = button::a; return true;
+    case SDL_CONTROLLER_BUTTON_B:             out = button::b; return true;
+    case SDL_CONTROLLER_BUTTON_X:             out = button::x; return true;
+    case SDL_CONTROLLER_BUTTON_Y:             out = button::y; return true;
+    case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  out = button::lb; return true;
+    case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: out = button::rb; return true;
+    case SDL_CONTROLLER_BUTTON_BACK:          out = button::back; return true;
+    case SDL_CONTROLLER_BUTTON_START:         out = button::start; return true;
+    case SDL_CONTROLLER_BUTTON_LEFTSTICK:     out = button::l3; return true;
+    case SDL_CONTROLLER_BUTTON_RIGHTSTICK:    out = button::r3; return true;
+    case SDL_CONTROLLER_BUTTON_DPAD_UP:       out = button::up; return true;
+    case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     out = button::down; return true;
+    case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     out = button::left; return true;
+    case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    out = button::right; return true;
+    default: return false;
+    }
+}
+
+void open_pad(int device_index)
+{
+    if (!SDL_IsGameController(device_index))
+        return;
+    SDL_GameController *pad = SDL_GameControllerOpen(device_index);
+    if (!pad)
+        return;
+    SDL_JoystickID id = SDL_JoystickInstanceID(
+                            SDL_GameControllerGetJoystick(pad));
+    for (SDL_GameController *p : st.pads)
+    {
+        if (SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(p)) == id)
+        {
+            SDL_GameControllerClose(pad);
+            return;
+        }
+    }
+    st.pads.push_back(pad);
+    if (getenv("CRAWL_GAMEPAD_DEBUG"))
+        fprintf(stderr, "gamepad: opened %s\n", SDL_GameControllerName(pad));
+}
+
+void close_pad(SDL_JoystickID id)
+{
+    for (auto it = st.pads.begin(); it != st.pads.end(); ++it)
+    {
+        if (SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(*it)) == id)
+        {
+            SDL_GameControllerClose(*it);
+            st.pads.erase(it);
+            break;
+        }
+    }
+    if (st.active == id)
+        st.active = -1;
+}
+
+// Only one pad drives the game at a time, so a pad that shows up twice
+// (the Deck's own controls and Steam's virtual pad) can't double inputs.
+bool accept_from(SDL_JoystickID id, unsigned int now)
+{
+    if (st.active == id || st.active == -1
+        || now - st.active_at > SWITCH_IDLE)
+    {
+        st.active = id;
+        st.active_at = now;
+        return true;
+    }
+    return false;
+}
+
+int resolve(int key)
+{
+    if (!is_special(key))
+        return key;
+
+    switch (key)
+    {
+    case GP_INTERACT:
+    {
+        if (!crawl_state.need_save || !in_bounds(you.pos()))
+            return 0;
+        const dungeon_feature_type feat = env.grid(you.pos());
+        // Leaving the dungeon ends the game; never one button away.
+        if (feat == DNGN_EXIT_DUNGEON)
+            return ';';
+        const command_type cmd = feat_stair_direction(feat);
+        if (cmd == CMD_GO_UPSTAIRS)
+            return '<';
+        if (cmd == CMD_GO_DOWNSTAIRS)
+            return '>';
+        if (you.visible_igrd(you.pos()) != NON_ITEM)
+            return ',';
+        return ';'; // nothing to use: describe the floor
+    }
+    case GP_REST:
+        if (!crawl_state.need_save)
+            return 0;
+        // Resting is refused with enemies in view, and with nothing to
+        // recover it waits 100 turns. Wait one turn in both cases.
+        if (!i_feel_safe() || you.hp == you.hp_max
+                              && you.magic_points == you.max_magic_points)
+        {
+            return 's';
+        }
+        return '5';
+    case GP_CONFIRM:
+    {
+        // Yes/no popups start on the safe answer. A picks whatever is
+        // highlighted, so saying yes takes a deliberate move first.
+        const Menu *m = Menu::top_open_menu();
+        if (m && m->hovered() >= 0)
+            return CK_ENTER;
+        return 'Y';
+    }
+    case GP_KEYBOARD:
+        open_keyboard();
+        return 0;
+    default:
+        return 0;
+    }
+}
+
+int direction_for(source src, direction dir, bool run)
+{
+    const context ctx = current_context();
+    // The right stick looks around from the map.
+    if (src == SRC_RSTICK && ctx == context::map)
+        return run ? 0 : 'x';
+    return direction_key(ctx, dir, run);
+}
+
+// Start holding `dir`: send the first step and set up repeats.
+int begin_hold(source src, direction dir, unsigned int now)
+{
+    holder &h = st.src[src];
+    h.dir = dir;
+    h.pending = DIR_NONE;
+    h.held_at = now;
+    h.ran = false;
+    const int key = direction_for(src, dir, false);
+    h.next_repeat = now + (key == 'x' ? LOOK_DELAY : REPEAT_DELAY);
+    return key;
+}
+
+void release(source src)
+{
+    st.src[src] = holder();
+}
+
+double angle_of(double x, double y)
+{
+    double a = std::atan2(x, -y);
+    return a < 0 ? a + 2 * M_PI : a;
+}
+
+double angle_gap(double a, double b)
+{
+    double d = std::fabs(a - b);
+    return std::min(d, 2 * M_PI - d);
+}
+
+// Update a stick after it moved. Returns a key to send, or 0.
+int update_stick(source src, double x, double y, unsigned int now)
+{
+    holder &h = st.src[src];
+    const double mag = std::hypot(x, y);
+
+    if (h.dir != DIR_NONE)
+    {
+        if (mag < STICK_RELEASE)
+        {
+            release(src);
+            return 0;
+        }
+        // Turned well into another direction: that's a new step.
+        const double centre = h.dir * M_PI / 4;
+        if (mag >= STICK_PRESS && angle_gap(angle_of(x, y), centre) > TURN_MARGIN)
+            return begin_hold(src, stick_direction(x, y, 0), now);
+        return 0;
+    }
+
+    if (mag >= STICK_PRESS)
+    {
+        if (h.pending == DIR_NONE)
+        {
+            h.pending = stick_direction(x, y, 0);
+            h.pending_at = now;
+        }
+    }
+    else
+        h.pending = DIR_NONE;
+    return 0;
+}
+
+int update_dpad(int index, bool down, unsigned int now)
+{
+    holder &h = st.src[SRC_DPAD];
+    st.dpad_down[index] = down;
+    const direction dir = dpad_dir(index);
+
+    if (!down)
+    {
+        const bool any = std::any_of(std::begin(st.dpad_down),
+                                     std::end(st.dpad_down),
+                                     [](bool b) { return b; });
+        if (h.pending == dir)
+        {
+            // Released before the chord window closed: a quick tap.
+            const direction d = h.pending;
+            const int key = begin_hold(SRC_DPAD, d, now);
+            release(SRC_DPAD);
+            return key;
+        }
+        if (!any)
+            release(SRC_DPAD);
+        return 0;
+    }
+
+    if (!dpad_chords(current_context()))
+        return begin_hold(SRC_DPAD, dir, now);
+
+    if (h.pending != DIR_NONE && now - h.pending_at <= DPAD_CHORD)
+        return begin_hold(SRC_DPAD, combine_dpad(h.pending, dir), now);
+
+    if (h.dir != DIR_NONE)
+    {
+        // Already holding one direction; adding a perpendicular one makes a
+        // diagonal step.
+        const direction d = combine_dpad(h.dir, dir);
+        return begin_hold(SRC_DPAD, d, now);
+    }
+
+    h.pending = dir;
+    h.pending_at = now;
+    return 0;
+}
+
+// Pending settles, chords, runs and repeats for one holder.
+int due_key(source src, unsigned int now)
+{
+    holder &h = st.src[src];
+
+    if (h.pending != DIR_NONE)
+    {
+        const unsigned int wait = src == SRC_DPAD ? DPAD_CHORD : STICK_SETTLE;
+        if (now - h.pending_at < wait)
+            return 0;
+        direction d = h.pending;
+        if (src != SRC_DPAD)
+        {
+            const double x = src == SRC_LSTICK ? st.lx : st.rx;
+            const double y = src == SRC_LSTICK ? st.ly : st.ry;
+            d = stick_direction(x, y, 0);
+        }
+        return begin_hold(src, d, now);
+    }
+
+    if (h.dir == DIR_NONE)
+        return 0;
+
+    const context ctx = current_context();
+    if (ctx == context::map)
+    {
+        if (src == SRC_RSTICK)
+            return 0;
+        if (!h.ran && now - h.held_at >= RUN_AFTER)
+        {
+            h.ran = true;
+            return direction_for(src, h.dir, true);
+        }
+        return 0;
+    }
+    if (repeats_direction(ctx) && now >= h.next_repeat)
+    {
+        h.next_repeat = now + REPEAT_RATE;
+        return direction_for(src, h.dir, false);
+    }
+    return 0;
+}
+
+unsigned int due_time(source src)
+{
+    const holder &h = st.src[src];
+    if (h.pending != DIR_NONE)
+        return h.pending_at + (src == SRC_DPAD ? DPAD_CHORD : STICK_SETTLE);
+    if (h.dir == DIR_NONE)
+        return 0;
+    const context ctx = current_context();
+    if (ctx == context::map)
+    {
+        if (src == SRC_RSTICK || h.ran)
+            return 0;
+        return h.held_at + RUN_AFTER;
+    }
+    if (repeats_direction(ctx))
+        return h.next_repeat;
+    return 0;
+}
+
+double axis_value(Sint16 v)
+{
+    return std::max(-1.0, v / 32767.0);
+}
+
+}
+
+void init()
+{
+    if (st.inited)
+        return;
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
+    if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0)
+        return;
+    st.inited = true;
+    for (int i = 0; i < SDL_NumJoysticks(); ++i)
+        open_pad(i);
+    gamepad_test::init();
+}
+
+void shutdown()
+{
+    for (SDL_GameController *p : st.pads)
+        SDL_GameControllerClose(p);
+    st.pads.clear();
+}
+
+bool connected()
+{
+    return !st.pads.empty();
+}
+
+context current_context()
+{
+    const mouse_mode mode = mouse_control::current_mode();
+    if (mode == MOUSE_MODE_YESNO)
+        return context::yesno;
+    if (mode == MOUSE_MODE_MORE)
+        return context::more;
+
+    if (ui::has_layout())
+    {
+        if (ui::current_keymap() == KMC_LEVELMAP)
+            return context::levelmap;
+        if (ui::current_keymap() == KMC_TARGETING)
+            return context::target;
+        if (const Menu *m = Menu::top_open_menu())
+        {
+            return m->is_set(MF_MULTISELECT) ? context::multimenu
+                                             : context::menu;
+        }
+        if (mode == MOUSE_MODE_PROMPT)
+            return context::prompt;
+        return context::popup;
+    }
+
+    switch (mode)
+    {
+    case MOUSE_MODE_TARGET:
+    case MOUSE_MODE_TARGET_DIR:
+    case MOUSE_MODE_TARGET_PATH:
+        return context::target;
+    case MOUSE_MODE_PROMPT:
+        return context::prompt;
+    default:
+        return context::map;
+    }
+}
+
+bool handle_event(const SDL_Event &ev, int &key, bool &redraw)
+{
+    key = 0;
+    redraw = false;
+    const unsigned int now = SDL_GetTicks();
+
+    switch (ev.type)
+    {
+    case SDL_CONTROLLERDEVICEADDED:
+        open_pad(ev.cdevice.which);
+        redraw = true;
+        return true;
+
+    case SDL_CONTROLLERDEVICEREMOVED:
+        close_pad(ev.cdevice.which);
+        redraw = true;
+        return true;
+
+    case SDL_CONTROLLERBUTTONDOWN:
+    case SDL_CONTROLLERBUTTONUP:
+    {
+        const bool down = ev.type == SDL_CONTROLLERBUTTONDOWN;
+        if (!accept_from(ev.cbutton.which, now))
+            return true;
+
+        const int di = dpad_index(ev.cbutton.button);
+        const context ctx = current_context();
+        const layer lyr = current_layer();
+        if (di >= 0)
+        {
+            // In a trigger layer the d-pad runs commands instead of moving.
+            button b;
+            if (lyr != LAYER_BASE && to_button(ev.cbutton.button, b)
+                && key_for(ctx, lyr, b) != GP_NONE)
+            {
+                if (down)
+                    key = resolve(key_for(ctx, lyr, b));
+                return true;
+            }
+            key = update_dpad(di, down, now);
+            return true;
+        }
+
+        button b;
+        if (!down || !to_button(ev.cbutton.button, b))
+            return true;
+        key = resolve(key_for(ctx, lyr, b));
+        return true;
+    }
+
+    case SDL_CONTROLLERAXISMOTION:
+    {
+        if (!accept_from(ev.caxis.which, now))
+            return true;
+        const double v = axis_value(ev.caxis.value);
+        switch (ev.caxis.axis)
+        {
+        case SDL_CONTROLLER_AXIS_LEFTX:
+            st.lx = v;
+            key = update_stick(SRC_LSTICK, st.lx, st.ly, now);
+            break;
+        case SDL_CONTROLLER_AXIS_LEFTY:
+            st.ly = v;
+            key = update_stick(SRC_LSTICK, st.lx, st.ly, now);
+            break;
+        case SDL_CONTROLLER_AXIS_RIGHTX:
+            st.rx = v;
+            key = update_stick(SRC_RSTICK, st.rx, st.ry, now);
+            break;
+        case SDL_CONTROLLER_AXIS_RIGHTY:
+            st.ry = v;
+            key = update_stick(SRC_RSTICK, st.rx, st.ry, now);
+            break;
+        case SDL_CONTROLLER_AXIS_TRIGGERLEFT:
+        case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:
+        {
+            bool &held = ev.caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT
+                         ? st.lt : st.rt;
+            // Hysteresis so a trigger resting near the line doesn't flicker.
+            const bool now_held = held ? v > TRIGGER_PRESS / 2
+                                       : v > TRIGGER_PRESS;
+            if (now_held != held)
+            {
+                held = now_held;
+                redraw = true;
+            }
+            break;
+        }
+        default:
+            break;
+        }
+        return true;
+    }
+
+    case SDL_CONTROLLERDEVICEREMAPPED:
+    case SDL_CONTROLLERTOUCHPADDOWN:
+    case SDL_CONTROLLERTOUCHPADMOTION:
+    case SDL_CONTROLLERTOUCHPADUP:
+    case SDL_CONTROLLERSENSORUPDATE:
+    case SDL_JOYAXISMOTION:
+    case SDL_JOYBALLMOTION:
+    case SDL_JOYHATMOTION:
+    case SDL_JOYBUTTONDOWN:
+    case SDL_JOYBUTTONUP:
+    case SDL_JOYDEVICEADDED:
+    case SDL_JOYDEVICEREMOVED:
+        return true;
+
+    default:
+        return false;
+    }
+}
+
+int ms_until_due(unsigned int now)
+{
+    int best = -1;
+    for (int s = 0; s < SRC_COUNT; ++s)
+    {
+        const unsigned int t = due_time(static_cast<source>(s));
+        if (!t)
+            continue;
+        const int wait = t > now ? static_cast<int>(t - now) : 0;
+        if (best < 0 || wait < best)
+            best = wait;
+    }
+    return best;
+}
+
+int poll_due(unsigned int now)
+{
+    for (int s = 0; s < SRC_COUNT; ++s)
+        if (int key = due_key(static_cast<source>(s), now))
+            return key;
+    return 0;
+}
+
+std::string current_legend()
+{
+    if (!connected() || !Options.gamepad_hints)
+        return "";
+    return legend(current_context(), current_layer(), false);
+}
+
+void open_keyboard()
+{
+    // Steam opens its on-screen keyboard for this link, in Game Mode and on
+    // the desktop. Without Steam it does nothing.
+    SDL_OpenURL("steam://open/keyboard");
+}
+
+}
+
+#endif
+#endif

@@ -466,6 +466,7 @@ public:
 
     bool        mouse_input;
     bool        menu_arrow_control;
+    bool        gamepad_hints;   // show the controller button legend
 
     int         view_max_width;
     int         view_max_height;

@@ -1172,6 +1172,9 @@ void UIMenu::pack_buffers()
 }
 #endif
 
+// Menus being shown, innermost last. Used to tell the gamepad what is on top.
+static vector<Menu*> _open_menus;
+
 Menu::Menu(int _flags, const string& tagname, KeymapContext kmc)
   : f_selitem(nullptr), f_keyfilter(nullptr),
     action_cycle(CYCLE_NONE), menu_action(ACT_EXECUTE), title(nullptr),
@@ -1248,6 +1251,9 @@ void Menu::check_add_formatted_line(int firstcol, int nextcol,
 
 Menu::~Menu()
 {
+    // show() can be left by an exception (death, save).
+    _open_menus.erase(std::remove(_open_menus.begin(), _open_menus.end(), this),
+                      _open_menus.end());
     deleteAll(items);
     delete title;
     if (title2)
@@ -1571,6 +1577,7 @@ void Menu::do_menu()
 
     update_menu();
     ui::push_layout(m_ui.popup, m_kmc);
+    _open_menus.push_back(this);
 
 #ifdef USE_TILE_WEB
     tiles.push_menu(this);
@@ -1593,7 +1600,19 @@ void Menu::do_menu()
         ui::pump_events();
     }
     alive = false;
+    _open_menus.erase(std::remove(_open_menus.begin(), _open_menus.end(), this),
+                      _open_menus.end());
     ui::pop_layout();
+}
+
+const Menu *Menu::top_open_menu()
+{
+    if (_open_menus.empty() || !ui::has_layout())
+        return nullptr;
+    const Menu *m = _open_menus.back();
+    if (ui::top_layout() != m->m_ui.popup)
+        return nullptr;
+    return m;
 }
 
 bool Menu::is_set(int flag) const

@@ -1268,6 +1268,7 @@ public:
 void push_layout(shared_ptr<Widget> root, KeymapContext km = KMC_DEFAULT);
 void pop_layout();
 shared_ptr<Widget> top_layout();
+KeymapContext current_keymap();
 void pump_events(int wait_event_timeout = INT_MAX);
 void run_layout(shared_ptr<Widget> root, const bool& done,
         shared_ptr<Widget> initial_focus = nullptr);

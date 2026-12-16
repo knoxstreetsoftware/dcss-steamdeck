@@ -2588,6 +2588,9 @@ void UIRoot::render()
     }
 #endif
     scissor_stack.pop();
+#ifdef USE_TILE_LOCAL
+    tiles.draw_gamepad_legend();
+#endif
 
     needs_paint = false;
     needs_swap = true;
@@ -3132,6 +3135,11 @@ void pop_layout()
 shared_ptr<Widget> top_layout()
 {
     return ui_root.top_child();
+}
+
+KeymapContext current_keymap()
+{
+    return ui_root.state.keymap;
 }
 
 void resize(int w, int h)

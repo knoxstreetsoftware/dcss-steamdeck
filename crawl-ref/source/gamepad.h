@@ -1,0 +1,48 @@
+/**
+ * @file
+ * @brief Gamepad input for local tiles: reads SDL game controllers and turns
+ *        them into key presses, using the layout in gamepad-map.h.
+**/
+
+#pragma once
+
+#ifdef USE_TILE_LOCAL
+
+#include <string>
+
+#include "gamepad-map.h"
+
+union SDL_Event;
+
+namespace gamepad
+{
+
+// Call once SDL video is up.
+void init();
+void shutdown();
+
+// Is a controller plugged in?
+bool connected();
+
+// Feed one SDL event. Returns true if it was a controller event; then `key`
+// is the key to send (0 for none) and `redraw` says the legend changed.
+bool handle_event(const SDL_Event &ev, int &key, bool &redraw);
+
+// Milliseconds until a held direction or d-pad chord needs attention, or -1.
+int ms_until_due(unsigned int now);
+
+// A key that is due now (held direction repeat, run, d-pad chord), or 0.
+int poll_due(unsigned int now);
+
+// What the screen is doing right now.
+context current_context();
+
+// The legend to draw, in formatted-string markup, or "" for none.
+std::string current_legend();
+
+// Ask Steam to show its on-screen keyboard.
+void open_keyboard();
+
+}
+
+#endif

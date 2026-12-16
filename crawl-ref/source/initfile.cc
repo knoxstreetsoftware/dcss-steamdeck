@@ -84,6 +84,15 @@
 #endif
 #include "tiles-build-specific.h"
 
+
+// The Steam Deck build (make EXTRA_FLAGS=-DSTEAM_DECK) defaults to full screen
+// and to text and tiles sized for its 1280x800 7-inch screen.
+#ifdef STEAM_DECK
+# define DECK_OR(deck, other) (deck)
+#else
+# define DECK_OR(deck, other) (other)
+#endif
+
 // For finding the executable's path
 #ifdef TARGET_OS_WINDOWS
 #define WIN32_LEAN_AND_MEAN
@@ -498,6 +507,7 @@ const vector<GameOption*> game_options::build_options_list()
         new BoolGameOption(SIMPLE_NAME(animate_equip_bar), false),
         new BoolGameOption(SIMPLE_NAME(mouse_input), false),
         new BoolGameOption(SIMPLE_NAME(menu_arrow_control), true),
+        new BoolGameOption(SIMPLE_NAME(gamepad_hints), true),
         new BoolGameOption(mlist_allow_alternate_layout,
                            {"mlist_allow_alternative_layout",
                             "mlist_allow_alternate_layout"}, false),
@@ -661,7 +671,8 @@ const vector<GameOption*> game_options::build_options_list()
         new IntGameOption(SIMPLE_NAME(view_max_height), max(21, VIEW_MIN_HEIGHT),
                       VIEW_MIN_HEIGHT, GYM + 1),
         new IntGameOption(SIMPLE_NAME(mlist_min_height), 4, 0),
-        new IntGameOption(SIMPLE_NAME(msg_min_height), max(7, MSG_MIN_HEIGHT),
+        new IntGameOption(SIMPLE_NAME(msg_min_height),
+                          DECK_OR(MSG_MIN_HEIGHT, max(7, MSG_MIN_HEIGHT)),
                           MSG_MIN_HEIGHT),
         new IntGameOption(SIMPLE_NAME(msg_max_height), max(10, MSG_MIN_HEIGHT),
                           MSG_MIN_HEIGHT),
@@ -828,7 +839,8 @@ const vector<GameOption*> game_options::build_options_list()
         new FixedpGameOption(SIMPLE_NAME(tile_viewport_scale), 0.0, 0.2, 16.0),
         new FixedpGameOption(SIMPLE_NAME(tile_map_scale), 0.0, 0.2, 16.0),
 #else
-        new FixedpGameOption(SIMPLE_NAME(tile_viewport_scale), 1.0, 0.2, 16.0),
+        new FixedpGameOption(SIMPLE_NAME(tile_viewport_scale),
+                             DECK_OR(1.25, 1.0), 0.2, 16.0),
         new FixedpGameOption(SIMPLE_NAME(tile_map_scale), 0.6, 0.2, 16.0),
 #endif
         new BoolGameOption(SIMPLE_NAME(tile_show_player_species), false,
@@ -861,11 +873,16 @@ const vector<GameOption*> game_options::build_options_list()
         // disabled by default due to performance issues
         new BoolGameOption(SIMPLE_NAME(tile_water_anim), !USING_WEB_TILES),
         new BoolGameOption(SIMPLE_NAME(tile_misc_anim), true),
-        new IntGameOption(SIMPLE_NAME(tile_font_crt_size), 0, 0, INT_MAX),
-        new IntGameOption(SIMPLE_NAME(tile_font_msg_size), 0, 0, INT_MAX),
-        new IntGameOption(SIMPLE_NAME(tile_font_stat_size), 0, 0, INT_MAX),
-        new IntGameOption(SIMPLE_NAME(tile_font_tip_size), 0, 0, INT_MAX),
-        new IntGameOption(SIMPLE_NAME(tile_font_lbl_size), 0, 0, INT_MAX),
+        new IntGameOption(SIMPLE_NAME(tile_font_crt_size), DECK_OR(16, 0), 0,
+                          INT_MAX),
+        new IntGameOption(SIMPLE_NAME(tile_font_msg_size), DECK_OR(16, 0), 0,
+                          INT_MAX),
+        new IntGameOption(SIMPLE_NAME(tile_font_stat_size), DECK_OR(16, 0), 0,
+                          INT_MAX),
+        new IntGameOption(SIMPLE_NAME(tile_font_tip_size), DECK_OR(16, 0), 0,
+                          INT_MAX),
+        new IntGameOption(SIMPLE_NAME(tile_font_lbl_size), DECK_OR(15, 0), 0,
+                          INT_MAX),
         new IntGameOption(SIMPLE_NAME(tile_cell_pixels), 32, 1, INT_MAX),
         new IntGameOption(SIMPLE_NAME(tile_map_pixels), 0, 0, INT_MAX),
 #ifndef __ANDROID__
@@ -937,7 +954,7 @@ const vector<GameOption*> game_options::build_options_list()
         new IntGameOption(SIMPLE_NAME(tile_sidebar_pixels), 32, 1, INT_MAX),
         new MultipleChoiceGameOption<screen_mode>(
             SIMPLE_NAME(tile_full_screen),
-            SCREENMODE_AUTO,
+            DECK_OR(SCREENMODE_FULL, SCREENMODE_AUTO),
             {{"true", SCREENMODE_FULL},
              {"false", SCREENMODE_WINDOW},
              {"maybe", SCREENMODE_AUTO},
@@ -2251,7 +2268,12 @@ string find_crawlrc()
     // Check all possibilities for init.txt
     for (const auto& row : locations_data)
     {
-        const string rc = catpath(row[0], row[1]);
+        // A save dir given as ~/... (SAVEDIR at build time) isn't expanded
+        // yet at this point.
+        string dir = row[0];
+        if (starts_with(dir, "~/") && !SysEnv.home.empty())
+            dir = catpath(SysEnv.home, dir.substr(2));
+        const string rc = catpath(dir, row[1]);
         if (file_exists(rc))
             return rc;
     }

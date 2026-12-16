@@ -317,6 +317,11 @@ public:
     virtual void set_flags(int new_flags);
     int  get_flags() const        { return flags; }
     virtual bool is_set(int flag) const;
+
+    // The menu on top of the screen, if the top window is a menu.
+    static const Menu *top_open_menu();
+    // Index of the highlighted item, or -1.
+    int hovered() const { return last_hovered; }
     void set_tag(const string& t) { tag = t; }
 
     bool minus_is_command() const;

@@ -7,6 +7,10 @@
 
 #include "item-use.h"
 
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+#endif
+
 #include "ability.h"
 #include "acquire.h"
 #include "act-iter.h"
@@ -1189,6 +1193,11 @@ static item_def* _item_swap_prompt(const vector<item_def*>& candidates)
     // Default to a menu for larger choices
     if (candidates.size() > 3 || ui::has_layout())
         return _item_swap_menu(candidates);
+#ifdef USE_TILE_LOCAL
+    // A controller can't type the letters this prompt asks for.
+    if (gamepad::connected())
+        return _item_swap_menu(candidates);
+#endif
 
     vector<char> slot_chars;
     for (auto item : candidates)

@@ -71,6 +71,9 @@ fineff.o \
 format.o \
 fprop.o \
 game-options.o \
+gamepad.o \
+gamepad-test.o \
+gamepad-map.o \
 geom2d.o \
 ghost.o \
 god-abil.o \
@@ -312,6 +315,7 @@ catch2-tests/test_branch.o \
 catch2-tests/test_coordit.o \
 catch2-tests/test_describe.o \
 catch2-tests/test_english.o \
+catch2-tests/test_gamepad-map.o \
 catch2-tests/test_files.o \
 catch2-tests/test_items.o \
 catch2-tests/test_mon-util.o \
