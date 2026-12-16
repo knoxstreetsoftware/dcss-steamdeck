@@ -141,6 +141,10 @@
 #include "throw.h"
 #ifdef USE_TILE
  #include "rltiles/tiledef-dngn.h"
+ #include "rltiles/tiledef-feat.h"
+ #include "rltiles/tiledef-gui.h"
+ #include "rltiles/tiledef-icons.h"
+ #include "rltiles/tiledef-main.h"
 #endif
 #include "tilepick.h"
 #include "timed-effects.h"
@@ -2285,14 +2289,20 @@ public:
     class DeckEntry : public MenuEntry
     {
     public:
-        DeckEntry(const string &label, command_type c, extra e, int n)
+        DeckEntry(const string &label, command_type c, extra e, int n,
+                  tileidx_t icon)
             : MenuEntry(label, MEL_ITEM, 1, 0), cmd(c), what(e)
         {
             // The menu only draws the highlight on entries with a hotkey.
             // This one is past the end of Unicode, so no key sends it.
             add_hotkey(0x110000 + n);
-            if (cmd != CMD_NO_CMD && tileidx_command(cmd) != TILEG_TODO)
-                add_tile(tileidx_command(cmd));
+            if (!icon && cmd != CMD_NO_CMD
+                && tileidx_command(cmd) != TILEG_TODO)
+            {
+                icon = tileidx_command(cmd);
+            }
+            if (icon)
+                add_tile(icon);
         }
         // No "a - " in front: the hotkey above is never typed.
         string get_text() const override { return text; }
@@ -2352,16 +2362,16 @@ public:
         add("Use an ability", CMD_USE_ABILITY);
         add("Cast a spell", CMD_CAST_SPELL);
         add("Learn a spell", CMD_MEMORISE_SPELL);
-        add("Fire", CMD_FIRE);
-        add("Choose what to fire", CMD_QUIVER_ITEM);
-        add("Drink", CMD_QUAFF);
-        add("Read", CMD_READ);
-        add("Evoke", CMD_EVOKE);
-        add("Equip", CMD_EQUIP);
-        add("Unequip", CMD_UNEQUIP);
-        add("Pick up", CMD_PICKUP);
+        add("Fire", CMD_FIRE, TILE_MI_ARROW);
+        add("Choose what to fire", CMD_QUIVER_ITEM, TILE_MI_DART);
+        add("Drink", CMD_QUAFF, TILE_UNSEEN_POTION);
+        add("Read", CMD_READ, TILE_UNSEEN_SCROLL);
+        add("Evoke", CMD_EVOKE, TILE_UNSEEN_WAND);
+        add("Equip", CMD_EQUIP, TILE_UNSEEN_ARMOUR);
+        add("Unequip", CMD_UNEQUIP, TILE_UNSEEN_RING);
+        add("Pick up", CMD_PICKUP, TILE_UNSEEN_ITEM);
         add("Drop", CMD_DROP);
-        add("Inscribe an item", CMD_INSCRIBE_ITEM);
+        add("Inscribe an item", CMD_INSCRIBE_ITEM, TILE_SCROLL);
 
         section("Move");
         add("Explore", CMD_EXPLORE);
@@ -2370,38 +2380,39 @@ public:
         add("Travel to another level", CMD_INTERLEVEL_TRAVEL);
         add("Map", CMD_DISPLAY_MAP);
         add("Search for items and places", CMD_SEARCH_STASHES);
-        add("Go up stairs", CMD_GO_UPSTAIRS);
-        add("Go down stairs", CMD_GO_DOWNSTAIRS);
-        add("Open a door", CMD_OPEN_DOOR);
-        add("Close a door", CMD_CLOSE_DOOR);
-        add("Shout or command allies", CMD_SHOUT);
+        add("Go up stairs", CMD_GO_UPSTAIRS, TILE_DNGN_STONE_STAIRS_UP);
+        add("Go down stairs", CMD_GO_DOWNSTAIRS, TILE_DNGN_STONE_STAIRS_DOWN);
+        add("Open a door", CMD_OPEN_DOOR, TILE_DNGN_OPEN_DOOR);
+        add("Close a door", CMD_CLOSE_DOOR, TILE_DNGN_CLOSED_DOOR);
+        add("Shout or command allies", CMD_SHOUT, TILE_UNSEEN_MONSTER);
 
         section("Info");
         add("Inventory", CMD_DISPLAY_INVENTORY);
         add("Character", CMD_RESISTS_SCREEN);
         add("Skills", CMD_DISPLAY_SKILLS);
-        add("Spells", CMD_DISPLAY_SPELLS);
+        add("Spells", CMD_DISPLAY_SPELLS, TILE_UNSEEN_BOOK);
         add("Religion", CMD_DISPLAY_RELIGION);
         add("Mutations", CMD_DISPLAY_MUTATIONS);
         add("Dungeon overview", CMD_DISPLAY_OVERMAP);
-        add("Runes", CMD_DISPLAY_RUNES);
+        add("Runes", CMD_DISPLAY_RUNES, TILE_RUNE_VAULTS);
         add("Known items", CMD_DISPLAY_KNOWN_OBJECTS);
         add("Message log", CMD_REPLAY_MESSAGES);
-        add("Look around", CMD_LOOK_AROUND);
+        add("Look around", CMD_LOOK_AROUND, TILEG_CMD_LOOKUP_HELP);
 
         section("Game");
 #ifdef STEAM_DECK
         update_tag = _deck_update_tag();
         if (!update_tag.empty())
-            add(_deck_update_label(update_tag), CMD_NO_CMD, EXTRA_UPDATE);
+            add(_deck_update_label(update_tag), CMD_NO_CMD, EXTRA_UPDATE,
+                TILEG_CMD_SAVE_GAME_NOW);
 #endif
-        add("Controls", CMD_NO_CMD, EXTRA_CONTROLS);
+        add("Controls", CMD_NO_CMD, EXTRA_CONTROLS, TILEG_CMD_DISPLAY_COMMANDS);
         add(Options.gamepad_hints ? "Hide button hints" : "Show button hints",
             CMD_NO_CMD, EXTRA_HINTS);
 #ifdef USE_SOUND
         add(_volume_label(), CMD_NO_CMD, EXTRA_VOLUME);
 #endif
-        add("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD);
+        add("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD, TILEG_CMD_KEYBOARD);
         add("Game menu: save, help, quit", CMD_GAME_MENU);
     }
 
@@ -2411,9 +2422,17 @@ private:
         add_entry(new MenuEntry("<yellow>" + name + "</yellow>",
                                 MEL_SUBTITLE));
     }
-    void add(const string &label, command_type c, extra e = EXTRA_NONE)
+    // `icon` is for commands without their own: art borrowed from items
+    // and the dungeon.
+    void add(const string &label, command_type c, extra e = EXTRA_NONE,
+             tileidx_t icon = 0)
     {
-        add_entry(new DeckEntry(label, c, e, static_cast<int>(items.size())));
+        add_entry(new DeckEntry(label, c, e, static_cast<int>(items.size()),
+                                icon));
+    }
+    void add(const string &label, command_type c, tileidx_t icon)
+    {
+        add(label, c, EXTRA_NONE, icon);
     }
 };
 
