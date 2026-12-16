@@ -10,8 +10,8 @@ Then in Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and 
 
 ## What's new
 
-- Check for updates on the title screen, and in the Menu list when no update is known.
-- The title screen shows the Steam Deck version: "0.35.0 for Steam Deck (deck6)".
-- With a controller connected, screens show its buttons in place of keyboard keys: menu footers ("R1 page down", "B exit"), item actions ("A Take off"), and questions ("A yes, B no").
+- The game opens straight to the title screen, without "press any key".
+- The game gets its icon in Steam. Restart Steam after starting the game once to see it.
+- In the sidebar, the highlight on the tab icons now fits around the icon.
 
-Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck6" in the Menu list.
+Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck7" in the Menu list.

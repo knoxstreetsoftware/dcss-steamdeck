@@ -17,5 +17,9 @@ Terminal=false
 Categories=Game;RolePlaying;
 DESKTOP
 chmod +x "$apps/dcss-deck.desktop"
+# If it's already in Steam (a reinstall), give it its art and icon now.
+if command -v python3 > /dev/null; then
+    python3 -I "$here/steam-art.py" > /dev/null 2>&1 || true
+fi
 echo "Added DCSS for Steam Deck to your applications."
 echo "Next: in Steam, Games > Add a Non-Steam Game, tick it and click Add."

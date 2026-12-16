@@ -464,6 +464,18 @@ void TabbedRegion::toggle_tab_icons()
 
 #endif
 
+// Where a tab's icon is drawn: pack_buffers() puts it just left of the
+// grid, at min_y, with its own size, all scaled like the tiles.
+static pair<coord_def, coord_def> _tab_box(const TabbedRegion &reg,
+                                           tileidx_t tile, int min_y)
+{
+    const tile_info &inf = tile_gui_info(tile);
+    const int right = reg.sx + reg.ox;
+    const int top = reg.sy + reg.oy + min_y * reg.dy / 32;
+    return { coord_def(right - inf.width * reg.dx / 32, top),
+             coord_def(right, top + inf.height * reg.dy / 32) };
+}
+
 void TabbedRegion::gamepad_targets(vector<pair<coord_def, coord_def>> &out) const
 {
     if (!active_is_valid())
@@ -472,16 +484,13 @@ void TabbedRegion::gamepad_targets(vector<pair<coord_def, coord_def>> &out) cons
     int shown_tabs = 0;
     for (const TabInfo &tab : m_tabs)
         shown_tabs += tab.enabled;
-    // Tab icon positions are in 32-pixel units; see get_mouseover_tab().
     if (!m_use_small_layout && ox > 0 && shown_tabs > 1)
     {
         for (const TabInfo &tab : m_tabs)
         {
             if (!tab.enabled)
                 continue;
-            out.emplace_back(coord_def(sx, sy + tab.min_y * dy / 32),
-                             coord_def(sx + ox,
-                                       sy + (tab.max_y + 1) * dy / 32));
+            out.push_back(_tab_box(*this, tab.tile_tab, tab.min_y));
         }
     }
 
@@ -515,7 +524,6 @@ bool TabbedRegion::active_tab_icon(pair<coord_def, coord_def> &out) const
     if (!active_is_valid() || m_use_small_layout || ox <= 0)
         return false;
     const TabInfo &tab = m_tabs[m_active];
-    out = { coord_def(sx, sy + tab.min_y * dy / 32),
-            coord_def(sx + ox, sy + (tab.max_y + 1) * dy / 32) };
+    out = _tab_box(*this, tab.tile_tab, tab.min_y);
     return true;
 }
