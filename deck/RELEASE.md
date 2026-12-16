@@ -10,6 +10,10 @@ Then in Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and 
 
 ## What's new
 
-- Tilt the left stick a little and arrows appear around you, with the aimed direction lit. Push further to step. Diagonal steps are now easy to aim.
+- View (❐) now moves a highlight over the sidebar: inventory, spells, commands and the other tabs. A uses what's highlighted, Y describes it, L1/R1 change tab, B goes back. The item list is on X there.
+- Holding the stick keeps walking until you let go. Before, you moved twice and stopped. It stops when an enemy comes into view.
+- The move arrows are smaller.
+- Every command in the Menu list has an icon.
+- The Menu list starts with Game, then Info, with the commands that have no button first.
 
-Coming from v0.35.0-deck1? Run the install command once more. From v0.35.0-deck2, select "Update to v0.35.0-deck3" in the Menu list.
+Coming from v0.35.0-deck1? Run the install command once more. From deck2 or deck3, select "Update to v0.35.0-deck4" in the Menu list.
