@@ -1,0 +1,49 @@
+# R2+View finds everything; R2+B shouts; L2+Down travels to the stairs down;
+# the Menu list has the auto-fight and explore settings.
+wait 3000
+tap a
+wait 3000
+axis rt 1
+wait 100
+tap back
+wait 100
+axis rt 0
+wait 1500
+shot /out/01-find-all.png
+tap b
+wait 600
+axis rt 1
+wait 100
+tap b
+wait 100
+axis rt 0
+wait 1000
+shot /out/02-shout.png
+key escape
+wait 400
+tap x
+wait 6000
+axis lt 1
+wait 100
+tap down
+wait 100
+axis lt 0
+wait 8000
+shot /out/03-stairs-down.png
+tap start
+wait 800
+tap down
+wait 200
+tap down
+wait 200
+tap down
+wait 200
+tap a
+wait 400
+tap down
+wait 200
+tap a
+wait 400
+shot /out/04-menu.png
+wait 300
+quit

@@ -12,6 +12,10 @@ SteamOS: no Proton, and no controller layout to set up in Steam.
   and items on the floor; in a menu it chooses; in a question it answers yes.
 - Hold L2 for items (drink, read, equip, drop) or R2 for info (skills,
   character, messages).
+- Find all (R2 + View) lists every item, shop and staircase you've seen,
+  nearest first. Select one to travel there.
+- L2 + Up/Down take the stairs you're on, or travel to the nearest ones.
+- The back buttons have defaults: L4 Find all, R4 Shout, L5 and R5 stairs.
 - Hints along the bottom show what each button does right now.
 - Menus, item screens and questions show the Deck's buttons in place of
   keyboard keys: "A Take off  X Drop", "B exit", "(A yes, B no)".
@@ -32,6 +36,8 @@ SteamOS: no Proton, and no controller layout to set up in Steam.
 - Menu (≡) opens a list of every other command, with icons. Commands with no
   button of their own come first.
 - Typing prompts: A to enter, B to cancel, X for the on-screen keyboard.
+- The Menu list also sets when auto-fight stops and how fast explore moves.
+- The controls show once, on your first game.
 
 **Sized for the Deck**
 

@@ -45,6 +45,10 @@ const binding bindings[] =
     { C::map, LAYER_BASE, B::start, CK_F2,        "Menu" },
     { C::map, LAYER_BASE, B::l3,    'X',          "Map" },
     { C::map, LAYER_BASE, B::r3,    'x',          "Look" },
+    { C::map, LAYER_BASE, B::l4,    GP_FIND_ALL,  "Find all" },
+    { C::map, LAYER_BASE, B::r4,    GP_SHOUT,     "Shout" },
+    { C::map, LAYER_BASE, B::l5,    GP_STAIRS_UP, "Stairs up" },
+    { C::map, LAYER_BASE, B::r5,    GP_STAIRS_DOWN, "Stairs down" },
 
     // LT held: using things.
     { C::map, LAYER_LT, B::a,     'q',  "Drink" },
@@ -53,8 +57,8 @@ const binding bindings[] =
     { C::map, LAYER_LT, B::y,     'a',  "Ability" },
     { C::map, LAYER_LT, B::lb,    'e',  "Equip" },
     { C::map, LAYER_LT, B::rb,    'c',  "Unequip" },
-    { C::map, LAYER_LT, B::up,    '<',  "Go up" },
-    { C::map, LAYER_LT, B::down,  '>',  "Go down" },
+    { C::map, LAYER_LT, B::up,    GP_STAIRS_UP,   "Stairs up" },
+    { C::map, LAYER_LT, B::down,  GP_STAIRS_DOWN, "Stairs down" },
     { C::map, LAYER_LT, B::left,  'd',  "Drop" },
     { C::map, LAYER_LT, B::right, ',',  "Pick up" },
     { C::map, LAYER_LT, B::back,  'G',  "Travel" },
@@ -62,7 +66,7 @@ const binding bindings[] =
 
     // RT held: information and small actions.
     { C::map, LAYER_RT, B::a,     'm',          "Skills" },
-    { C::map, LAYER_RT, B::b,     's',          "Wait" },
+    { C::map, LAYER_RT, B::b,     GP_SHOUT,     "Shout" },
     { C::map, LAYER_RT, B::x,     CONTROL('O'), "Overview" },
     { C::map, LAYER_RT, B::y,     CONTROL('P'), "Messages" },
     { C::map, LAYER_RT, B::lb,    'M',          "Spell library" },
@@ -71,7 +75,7 @@ const binding bindings[] =
     { C::map, LAYER_RT, B::down,  '^',          "Religion" },
     { C::map, LAYER_RT, B::left,  'I',          "Spells" },
     { C::map, LAYER_RT, B::right, 'A',          "Mutations" },
-    { C::map, LAYER_RT, B::back,  CONTROL('F'), "Search" },
+    { C::map, LAYER_RT, B::back,  GP_FIND_ALL,  "Find all" },
     { C::map, LAYER_RT, B::start, '?',          "Help" },
 
     // Aiming and looking.
@@ -175,7 +179,7 @@ bool map_has_key(int key)
 
 bool is_special(int key)
 {
-    return key <= GP_INTERACT && key >= GP_PANEL_NEXT;
+    return key <= GP_INTERACT && key >= GP_SHOUT;
 }
 
 int key_for(context ctx, layer lyr, button btn)
@@ -286,6 +290,10 @@ const char *button_name(button btn)
     case B::down:  return "Down";
     case B::left:  return "Left";
     case B::right: return "Right";
+    case B::l4:    return "L4";
+    case B::r4:    return "R4";
+    case B::l5:    return "L5";
+    case B::r5:    return "R5";
     default:       return "?";
     }
 }

@@ -2353,6 +2353,18 @@ string deck_settings_path()
     return deck_file_path("deck-settings.txt");
 }
 
+// Auto-fight's stopping point lives in Lua (autofight.lua).
+int deck_autofight_stop()
+{
+    lua_State *ls = clua.state();
+    if (!ls)
+        return 50;
+    lua_getglobal(ls, "AUTOFIGHT_STOP");
+    const int stop = lua_isnumber(ls, -1) ? lua_tointeger(ls, -1) : 50;
+    lua_pop(ls, 1);
+    return stop;
+}
+
 void save_deck_settings()
 {
     FILE *f = fopen_u(deck_settings_path().c_str(), "w");
@@ -2363,6 +2375,8 @@ void save_deck_settings()
                "# Options in init.txt override these.\n");
     fprintf(f, "gamepad_hints = %s\n", Options.gamepad_hints ? "true" : "false");
     fprintf(f, "sound_volume = %d\n", Options.sound_volume);
+    fprintf(f, "autofight_stop = %d\n", deck_autofight_stop());
+    fprintf(f, "explore_delay = %d\n", Options.explore_delay);
     fclose(f);
 }
 #endif

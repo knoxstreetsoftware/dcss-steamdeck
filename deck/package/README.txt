@@ -38,11 +38,16 @@ View is the ❐ button left of the screen, Menu the ≡ button right of it.
 
 Hold L2 for items:
 A Drink, B Read, X Evoke, Y Ability, L1 Equip, R1 Unequip,
-Up Go up, Down Go down, Left Drop, Right Pick up, View Travel, Menu Game menu
+Up Stairs up, Down Stairs down, Left Drop, Right Pick up, View Travel,
+Menu Game menu
+Stairs up and down take the stairs you're on, or travel to the nearest.
 
 Hold R2 for info:
-A Skills, B Wait, X Overview, Y Messages, L1 Spell library, R1 Next ammo,
-Up Character, Down Religion, Left Spells, Right Mutations, View Search, Menu Help
+A Skills, B Shout, X Overview, Y Messages, L1 Spell library, R1 Next ammo,
+Up Character, Down Religion, Left Spells, Right Mutations, View Find all,
+Menu Help
+Find all lists every item, shop, altar and staircase you've seen, nearest
+first. Select one to travel there.
 
 In the sidebar: d-pad or stick to move, A to use (same as tapping),
 Y to describe, L1/R1 to change tab, X for the item list, B to go back.
@@ -52,8 +57,9 @@ When typing (search, travel, notes): A to enter, B to cancel,
 X for the on-screen keyboard.
 When aiming: stick to move the target, A to fire, R1/L1 to switch target.
 
-The back buttons (L4, L5, R4, R5) do nothing by default. To use them, open
-the controller settings for this game in Steam and map them to any button
+Back buttons: L4 Find all, R4 Shout, L5 Stairs up, R5 Stairs down.
+If they do nothing, Steam isn't passing them to the game. Open the
+controller settings for this game in Steam and map them to any button
 above, such as L2 + A to drink.
 
 Updates: when a newer version is out, the game says so when you start it.
@@ -65,7 +71,10 @@ On a monitor or TV, text and tiles are bigger. Restart the game after
 docking or undocking.
 
 Button hints show at the bottom of the screen. Hide them from the Menu button.
-The full list is under Menu > Controls.
+The full list is under Menu > Controls, and shows once on your first game.
+
+Also in the Menu list: when auto-fight stops (30, 50, 70 or 80% health)
+and explore speed (Normal, Slow, Fast).
 
 Typing
 Press Steam + X for the on-screen keyboard.

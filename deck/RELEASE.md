@@ -10,8 +10,11 @@ Then in Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and 
 
 ## What's new
 
-- The game opens straight to the title screen, without "press any key".
-- The game gets its icon in Steam. Restart Steam after starting the game once to see it.
-- In the sidebar, the highlight on the tab icons now fits around the icon.
+- Find all: R2 + View lists every item, shop, altar and staircase you've seen, nearest first. Select one to travel there.
+- Shout: R2 + B. Wait a turn is still on B when enemies are in view.
+- L2 + Up/Down take the stairs you're on, or travel to the nearest ones.
+- Back buttons have defaults: L4 Find all, R4 Shout, L5 Stairs up, R5 Stairs down. If they do nothing, map them in Steam's controller settings.
+- New in the Menu list: when auto-fight stops (30, 50, 70 or 80% health) and explore speed (Normal, Slow, Fast).
+- The controls show once, on your first game.
 
-Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck7" in the Menu list.
+Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck8" in the Menu list.

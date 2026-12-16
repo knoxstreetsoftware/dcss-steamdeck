@@ -28,6 +28,7 @@ void read_init_file(bool runscript = false);
 string deck_file_path(const string &name);
 string deck_settings_path();
 void save_deck_settings();
+int deck_autofight_stop();
 #endif
 
 struct newgame_def;

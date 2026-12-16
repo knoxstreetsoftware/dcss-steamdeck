@@ -225,6 +225,9 @@ static void _announce_goal_message();
 #ifdef STEAM_DECK
 static void _deck_update_notice();
 #endif
+#ifdef USE_TILE_LOCAL
+static void _show_gamepad_controls();
+#endif
 static void _god_greeting_message(bool game_start);
 static void _take_starting_note();
 static void _startup_hints_mode();
@@ -480,6 +483,20 @@ NORETURN static void _launch_game()
         mpr("Press <w>?</w> for a list of commands and other information.");
 #ifdef STEAM_DECK
     _deck_update_notice();
+#endif
+#if defined(STEAM_DECK) && defined(USE_TILE_LOCAL)
+    // The first time with a controller, show its controls once.
+    if (game_start && gamepad::connected() && !crawl_state.test
+        && !crawl_state.script)
+    {
+        const string seen = deck_file_path("controls-seen.txt");
+        if (!file_exists(seen))
+        {
+            if (FILE *f = fopen_u(seen.c_str(), "w"))
+                fclose(f);
+            _show_gamepad_controls();
+        }
+    }
 #endif
 
     _prep_input();
@@ -2216,12 +2233,46 @@ static void _next_volume()
 }
 #endif
 
+#ifdef STEAM_DECK
+static string _autofight_label()
+{
+    return make_stringf("Auto-fight stops at: %d%% health",
+                        deck_autofight_stop());
+}
+
+// 30, 50, 70, 80, then back to 30.
+static void _next_autofight_stop()
+{
+    const int now = deck_autofight_stop();
+    const int next = now < 50 ? 50 : now < 70 ? 70 : now < 80 ? 80 : 30;
+    Options.read_option_line(make_stringf("autofight_stop = %d", next), true);
+    save_deck_settings();
+}
+
+// explore_delay: -1 follows travel_delay (normal), 0 is no delay.
+static string _explore_speed_label()
+{
+    const int d = Options.explore_delay;
+    return string("Explore speed: ")
+           + (d < 0 ? "Normal" : d == 0 ? "Fast" : "Slow");
+}
+
+// Normal, Slow, Fast, then back to Normal.
+static void _next_explore_speed()
+{
+    const int d = Options.explore_delay;
+    Options.explore_delay = d < 0 ? 100 : d > 0 ? 0 : -1;
+    save_deck_settings();
+}
+#endif
+
 // The controller's Menu button: every common command in one list.
 class DeckMenu : public Menu
 {
 public:
     enum extra { EXTRA_NONE, EXTRA_CONTROLS, EXTRA_HINTS, EXTRA_VOLUME,
-                 EXTRA_KEYBOARD, EXTRA_UPDATE };
+                 EXTRA_KEYBOARD, EXTRA_UPDATE, EXTRA_AUTOFIGHT,
+                 EXTRA_EXPLORE_SPEED, EXTRA_FIND_ALL };
 
     class DeckEntry : public MenuEntry
     {
@@ -2288,6 +2339,23 @@ public:
                     return true;
                 }
 #endif
+#ifdef STEAM_DECK
+                if (e->what == EXTRA_AUTOFIGHT || e->what == EXTRA_EXPLORE_SPEED)
+                {
+                    // Step through the choices and stay in the menu.
+                    if (e->what == EXTRA_AUTOFIGHT)
+                        _next_autofight_stop();
+                    else
+                        _next_explore_speed();
+                    const_cast<MenuEntry&>(item).text
+                        = e->what == EXTRA_AUTOFIGHT ? _autofight_label()
+                                                     : _explore_speed_label();
+                    const int h = hovered();
+                    update_menu(true);
+                    set_hovered(h);
+                    return true;
+                }
+#endif
 #ifdef USE_SOUND
                 if (e->what == EXTRA_VOLUME)
                 {
@@ -2330,6 +2398,10 @@ public:
 #ifdef USE_SOUND
         row(_volume_label(), CMD_NO_CMD, EXTRA_VOLUME);
 #endif
+#ifdef STEAM_DECK
+        row(_autofight_label(), CMD_NO_CMD, EXTRA_AUTOFIGHT);
+        row(_explore_speed_label(), CMD_NO_CMD, EXTRA_EXPLORE_SPEED);
+#endif
         row("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD,
             TILEG_CMD_KEYBOARD);
         row("Game menu: save, help, quit", CMD_GAME_MENU);
@@ -2371,6 +2443,8 @@ public:
         row("Wait a turn", CMD_WAIT);
         row("Travel to another level", CMD_INTERLEVEL_TRAVEL);
         row("Map", CMD_DISPLAY_MAP);
+        row("Find all: items, shops, stairs", CMD_NO_CMD, EXTRA_FIND_ALL,
+            TILEG_CMD_SEARCH_STASHES);
         row("Search for items and places", CMD_SEARCH_STASHES);
         row("Go up stairs", CMD_GO_UPSTAIRS, TILE_DNGN_STONE_STAIRS_UP);
         row("Go down stairs", CMD_GO_DOWNSTAIRS, TILE_DNGN_STONE_STAIRS_DOWN);
@@ -2461,6 +2535,11 @@ static command_type _deck_menu()
     case DeckMenu::EXTRA_KEYBOARD:
         gamepad::open_keyboard();
         return CMD_NO_CMD;
+    case DeckMenu::EXTRA_FIND_ALL:
+        // The search with "." finds everything you've seen.
+        macro_buf_add('.', false, true);
+        macro_buf_add(CK_ENTER, false, true);
+        return CMD_SEARCH_STASHES;
     default:
         return m.cmd;
     }
