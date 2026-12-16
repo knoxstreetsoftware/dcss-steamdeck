@@ -100,8 +100,9 @@ build_game() {
                SAVEDIR='~/.local/share/dcss-deck/'
                \"EXTERNAL_LDFLAGS=-Wl,--no-as-needed -ldl -lpthread -lrt -lm -Wl,-rpath,'\\\$\\\$ORIGIN/lib' -Wl,--disable-new-dtags\")
         if [ '$target' = clean ]; then make \"\${flags[@]}\" clean > /dev/null; fi
-        make -j $jobs \"\${flags[@]}\" 2>&1 | grep -E 'error|warning:|LINK' || true
-        test -x crawl
+        # Show only errors, warnings and the link line, but keep make's status.
+        make -j $jobs \"\${flags[@]}\" 2>&1 | { grep -E 'error|warning:|LINK' || true; }
+        test \${PIPESTATUS[0]} -eq 0
     "
 }
 

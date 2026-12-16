@@ -18,6 +18,7 @@
 #include "menu.h"
 #include "message.h"
 #include "mon-util.h"
+#include "game-options.h"
 #include "options.h"
 #include "output.h"
 #include "player.h"
@@ -271,6 +272,50 @@ void TilesFramework::do_map_display()
         m_region_tab->activate_tab(TAB_NAVIGATION);
 }
 
+#ifdef STEAM_DECK
+// The Deck build's text and tile sizes suit its 1280x800 screen. On a bigger
+// one (docked to a monitor or TV), grow them with the screen height. Sizes
+// set in init.txt are left alone. Done once, at start: the fonts are loaded
+// then, so docking mid-game needs a restart.
+static void _grow_for_big_screen(int height)
+{
+    static bool done = false;
+    if (done || height <= 0)
+        return;
+    done = true;
+
+    const double grow = height / 800.0;
+    if (grow < 1.15)
+        return;
+
+    const game_options &defaults = get_default_options();
+    auto grow_int = [&](int &value, int base, const char *name)
+    {
+        const GameOption *o = Options.option_from_name(name);
+        if (o && !o->was_loaded() && base > 0)
+            value = static_cast<int>(lround(base * grow));
+    };
+    grow_int(Options.tile_font_crt_size, defaults.tile_font_crt_size,
+             "tile_font_crt_size");
+    grow_int(Options.tile_font_msg_size, defaults.tile_font_msg_size,
+             "tile_font_msg_size");
+    grow_int(Options.tile_font_stat_size, defaults.tile_font_stat_size,
+             "tile_font_stat_size");
+    grow_int(Options.tile_font_tip_size, defaults.tile_font_tip_size,
+             "tile_font_tip_size");
+    grow_int(Options.tile_font_lbl_size, defaults.tile_font_lbl_size,
+             "tile_font_lbl_size");
+
+    const GameOption *vs = Options.option_from_name("tile_viewport_scale");
+    if (vs && !vs->was_loaded())
+    {
+        Options.tile_viewport_scale = fixedp<int,100>::from_scaled(
+            static_cast<int>(lround(
+                defaults.tile_viewport_scale.to_scaled() * grow)));
+    }
+}
+#endif
+
 void TilesFramework::calculate_default_options()
 {
     // Find which set of _screen_sizes to use.
@@ -298,6 +343,10 @@ void TilesFramework::calculate_default_options()
         }
     }
     while (++auto_size < num_screen_sizes - 1);
+
+#ifdef STEAM_DECK
+    _grow_for_big_screen(m_windowsz.y);
+#endif
 
     m_map_pixels = Options.tile_map_pixels;
     // Auto pick map and font sizes if option is zero.

@@ -45,7 +45,9 @@ else
         bash -euc "$copy_libs" _ /out
 fi
 
-cp "$here/package/dcss-deck.sh" "$here/package/install.sh" "$out/"
+cp "$here/package/dcss-deck.sh" "$here/package/install.sh" \
+   "$here/package/steam-art.py" "$out/"
+cp -r "$here/package/art" "$out/art"
 cp "$here/package/README.txt" "$out/README.txt"
 chmod +x "$out/dcss-deck.sh" "$out/install.sh" "$out/crawl"
 echo "$version" > "$out/VERSION.txt"
