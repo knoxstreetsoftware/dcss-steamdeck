@@ -1411,8 +1411,7 @@ void TilesFramework::draw_gamepad_legend()
     const int height = m_tip_font->string_height(fs);
 
     int left = margin, bottom = m_windowsz.y - margin;
-    if (!ui::has_layout() && m_region_tile
-        && gamepad::current_context() != gamepad::context::more)
+    if (!ui::has_layout() && m_region_tile)
     {
         // tile_iw/ih are the visible part; the region itself runs past
         // the edges to keep the player centred.
@@ -1426,6 +1425,18 @@ void TilesFramework::draw_gamepad_legend()
     // render_tooltip puts text 15 left and 20 below the point it is given.
     m_tip_font->render_tooltip(left + 15, top - 20, fs, coord_def(0, 0),
                                m_windowsz);
+}
+
+int TilesFramework::gamepad_legend_height() const
+{
+    if (in_headless_mode() || !m_tip_font || !gamepad::connected()
+        || !Options.gamepad_hints)
+    {
+        return 0;
+    }
+    // One line of text, the tooltip box's 7px outline above and below, and
+    // the 10px margin under it.
+    return m_tip_font->char_height() + 2 * 7 + 10 + 4;
 }
 
 void TilesFramework::render_current_regions()

@@ -187,6 +187,8 @@ public:
     void maybe_redraw_screen();
     void render_current_regions();
     void draw_gamepad_legend();
+    // Pixels the legend takes at the bottom of the window, 0 when hidden.
+    int gamepad_legend_height() const;
 
     void place_cursor(cursor_type type, const coord_def &gc);
     void clear_text_tags(text_tag_type type);

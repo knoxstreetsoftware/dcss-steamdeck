@@ -2517,9 +2517,16 @@ void UIRoot::layout()
 #else
         m_region = {0, 0, m_w, m_h};
 #endif
+        int alloc_height = height;
+#ifdef USE_TILE_LOCAL
+        // Keep popups clear of the controller button legend.
+        const int legend = tiles.gamepad_legend_height();
+        if (legend && height - legend >= sr_vert.min)
+            alloc_height = height - legend;
+#endif
         try
         {
-            m_root.allocate_region({0, 0, width, height});
+            m_root.allocate_region({0, 0, width, alloc_height});
         }
         catch (const RestartAllocation&)
         {
