@@ -50,7 +50,8 @@ Find all lists every item, shop, altar and staircase you've seen, nearest
 first. Select one to travel there.
 
 In the sidebar: d-pad or stick to move, A to use (same as tapping),
-Y to describe, L1/R1 to change tab, X for the item list, B to go back.
+X to drop, Y to describe, L1/R1 to change tab, Menu for the item list,
+B to go back.
 In menus: d-pad to move, A to choose, B to go back, L1/R1 to change page.
 In yes/no questions, A picks the highlighted answer.
 When typing (search, travel, notes): A to enter, B to cancel,

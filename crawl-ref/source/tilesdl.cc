@@ -1467,6 +1467,13 @@ vector<pair<coord_def, coord_def>> TilesFramework::panel_tab_squares() const
     return out;
 }
 
+bool TilesFramework::panel_on_inventory(const coord_def &p) const
+{
+    return m_region_tab && m_region_inv
+           && m_region_tab->active_tab() == TAB_ITEM
+           && m_region_inv->inside(p.x, p.y);
+}
+
 void TilesFramework::panel_cycle_tab(int delta)
 {
     if (m_region_tab)

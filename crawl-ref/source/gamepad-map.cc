@@ -87,11 +87,12 @@ const binding bindings[] =
     // The sidebar: inventory, spells, commands and the rest, by highlight.
     { C::panel, LAYER_BASE, B::a,     GP_PANEL_CLICK, "Use" },
     { C::panel, LAYER_BASE, B::b,     GP_PANEL_OFF,   "Back" },
-    { C::panel, LAYER_BASE, B::x,     'i',            "Item list" },
+    { C::panel, LAYER_BASE, B::x,     GP_PANEL_DROP,  "Drop" },
     { C::panel, LAYER_BASE, B::y,     GP_PANEL_INFO,  "Describe" },
     { C::panel, LAYER_BASE, B::lb,    GP_PANEL_PREV,  "Prev tab" },
     { C::panel, LAYER_BASE, B::rb,    GP_PANEL_NEXT,  "Next tab" },
     { C::panel, LAYER_BASE, B::back,  GP_PANEL_OFF,   "Back" },
+    { C::panel, LAYER_BASE, B::start, 'i',            "Item list" },
 
     { C::levelmap, LAYER_BASE, B::a,     '.',    "Travel" },
     { C::levelmap, LAYER_BASE, B::b,     ESCAPE, "Close" },
@@ -175,7 +176,7 @@ bool map_has_key(int key)
 
 bool is_special(int key)
 {
-    return key <= GP_INTERACT && key >= GP_SHOUT;
+    return key <= GP_INTERACT && key >= GP_PANEL_DROP;
 }
 
 int key_for(context ctx, layer lyr, button btn)

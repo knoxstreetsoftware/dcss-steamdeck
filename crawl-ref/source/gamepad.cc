@@ -93,6 +93,7 @@ struct state_t
 
     // The open item description and the keys A, X and Y send there.
     const void *item_screen = nullptr;
+    bool shift_click = false;   // shift held for a sidebar drop click
     std::pair<int, std::string> item_button[3]; // A, X, Y; key 0 = none
 } st;
 
@@ -356,6 +357,16 @@ int resolve(int key)
         push_mouse(coord_def(1, 1), 0);
         return 0;
     case GP_PANEL_CLICK:
+        push_mouse(st.panel_at, SDL_BUTTON_LEFT);
+        return 0;
+    case GP_PANEL_DROP:
+        // The inventory drops on shift+click. Hold shift for this click
+        // only; handle_event lets go of it when the click's release
+        // comes through. Elsewhere in the sidebar, do nothing.
+        if (!tiles.panel_on_inventory(st.panel_at))
+            return 0;
+        SDL_SetModState(KMOD_LSHIFT);
+        st.shift_click = true;
         push_mouse(st.panel_at, SDL_BUTTON_LEFT);
         return 0;
     case GP_PANEL_INFO:
@@ -753,6 +764,12 @@ static bool _handle_event(const SDL_Event &ev, int &key, bool &redraw)
 
 bool handle_event(const SDL_Event &ev, int &key, bool &redraw)
 {
+    // A sidebar drop's click has been read (shift and all): let go of shift.
+    if (ev.type == SDL_MOUSEBUTTONUP && st.shift_click)
+    {
+        st.shift_click = false;
+        SDL_SetModState(KMOD_NONE);
+    }
     if (!_handle_event(ev, key, redraw))
         return false;
     // Redraw when the move arrows change, also when no key is sent.

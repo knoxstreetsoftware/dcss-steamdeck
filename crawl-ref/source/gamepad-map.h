@@ -67,7 +67,8 @@ enum special_key
     GP_PANEL_NEXT  = -100009, // sidebar: next tab
     GP_STAIRS_UP   = -100011, // take the up stairs here, else travel up
     GP_STAIRS_DOWN = -100012, // take the down stairs here, else travel down
-    GP_SHOUT       = -100013, // shout (t t), without the orders question
+    GP_SHOUT       = -100013, // shout, without the orders question
+    GP_PANEL_DROP  = -100014, // sidebar: drop the highlighted item
 };
 
 bool is_special(int key);

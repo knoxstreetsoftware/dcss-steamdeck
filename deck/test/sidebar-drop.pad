@@ -1,0 +1,23 @@
+# In the sidebar, X drops the highlighted inventory item; on another tab it
+# does nothing; Menu opens the item list.
+wait 3000
+tap a
+wait 3000
+tap back
+wait 800
+shot /out/01-on.png
+tap x
+wait 1500
+shot /out/02-dropped.png
+tap rb
+wait 600
+tap x
+wait 1000
+shot /out/03-other-tab.png
+tap lb
+wait 600
+tap start
+wait 1000
+shot /out/04-item-list.png
+wait 300
+quit

@@ -29,7 +29,7 @@ SteamOS: no Proton, and no controller layout to set up in Steam.
 **Sidebar and menus**
 
 - View (❐) moves a highlight over the inventory, spells and other tabs.
-  A uses what's highlighted, Y describes it, L1/R1 change tab.
+  A uses what's highlighted, X drops it, Y describes it, L1/R1 change tab.
 - On an item's screen, A, X and Y do its actions: wear, take off, drink,
   drop.
 - Menu (≡) opens a list of every other command, with icons. Commands with no

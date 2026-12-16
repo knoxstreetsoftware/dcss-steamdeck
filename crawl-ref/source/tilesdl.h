@@ -195,6 +195,8 @@ public:
     // The open tab's squares only, for where the highlight starts.
     vector<pair<coord_def, coord_def>> panel_tab_squares() const;
     void panel_cycle_tab(int delta);
+    // Is `p` on the inventory tab's grid (shift+click drops there)?
+    bool panel_on_inventory(const coord_def &p) const;
     // Pixels the legend takes at the bottom of the window, 0 when hidden.
     int gamepad_legend_height() const;
 
