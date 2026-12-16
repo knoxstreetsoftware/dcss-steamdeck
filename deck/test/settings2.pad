@@ -1,0 +1,18 @@
+wait 3000
+tap a
+wait 3000
+shot /out/01-no-hints.png
+tap start
+wait 600
+tap up
+wait 150
+tap up
+wait 150
+tap up
+wait 150
+shot /out/02-menu.png
+tap a
+wait 400
+shot /out/03-volume-step.png
+wait 300
+quit

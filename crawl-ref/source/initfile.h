@@ -24,6 +24,10 @@ job_type str_to_job(const string &str);
 
 string find_crawlrc();
 void read_init_file(bool runscript = false);
+#ifdef STEAM_DECK
+string deck_settings_path();
+void save_deck_settings();
+#endif
 
 struct newgame_def;
 newgame_def read_startup_prefs();

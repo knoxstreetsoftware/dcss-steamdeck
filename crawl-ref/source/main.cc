@@ -78,6 +78,7 @@
 #include "hints.h"
 #include "hiscores.h"
 #include "initfile.h"
+#include "sound.h"
 #include "invent.h"
 #include "item-name.h"
 #include "item-prop.h"
@@ -2152,21 +2153,48 @@ static void _show_gamepad_controls()
     fs.show();
 }
 
+#ifdef USE_SOUND
+static string _volume_label()
+{
+    return Options.sound_volume
+        ? make_stringf("Sound volume: %d%%", Options.sound_volume)
+        : string("Sound volume: off");
+}
+
+// 100, 75, 50, 25, off, then back to 100. Plays a sound at the new level.
+static void _next_volume()
+{
+    Options.sound_volume = Options.sound_volume <= 0 ? 100
+                         : (Options.sound_volume - 1) / 25 * 25;
+# ifdef STEAM_DECK
+    save_deck_settings();
+# endif
+    if (Options.sound_volume > 0)
+        parse_sound(PICKUP_SOUND);
+}
+#endif
+
 // The controller's Menu button: every common command in one list.
 class DeckMenu : public Menu
 {
 public:
-    enum extra { EXTRA_NONE, EXTRA_CONTROLS, EXTRA_HINTS, EXTRA_KEYBOARD };
+    enum extra { EXTRA_NONE, EXTRA_CONTROLS, EXTRA_HINTS, EXTRA_VOLUME,
+                 EXTRA_KEYBOARD };
 
     class DeckEntry : public MenuEntry
     {
     public:
-        DeckEntry(const string &label, command_type c, extra e = EXTRA_NONE)
+        DeckEntry(const string &label, command_type c, extra e, int n)
             : MenuEntry(label, MEL_ITEM, 1, 0), cmd(c), what(e)
         {
+            // The menu only draws the highlight on entries with a hotkey.
+            // This one is past the end of Unicode, so no key sends it.
+            add_hotkey(0x110000 + n);
             if (cmd != CMD_NO_CMD && tileidx_command(cmd) != TILEG_TODO)
                 add_tile(tileidx_command(cmd));
         }
+        // No "a - " in front: the hotkey above is never typed.
+        string get_text() const override { return text; }
         command_type cmd;
         extra what;
     };
@@ -2186,6 +2214,19 @@ public:
         {
             if (auto e = dynamic_cast<const DeckEntry *>(&item))
             {
+#ifdef USE_SOUND
+                if (e->what == EXTRA_VOLUME)
+                {
+                    // Step down and stay in the menu, so repeated presses
+                    // walk through the levels.
+                    _next_volume();
+                    const_cast<MenuEntry&>(item).text = _volume_label();
+                    const int h = hovered();
+                    update_menu(true);
+                    set_hovered(h);
+                    return true;
+                }
+#endif
                 cmd = e->cmd;
                 what = e->what;
             }
@@ -2237,6 +2278,9 @@ public:
         add("Controls", CMD_NO_CMD, EXTRA_CONTROLS);
         add(Options.gamepad_hints ? "Hide button hints" : "Show button hints",
             CMD_NO_CMD, EXTRA_HINTS);
+#ifdef USE_SOUND
+        add(_volume_label(), CMD_NO_CMD, EXTRA_VOLUME);
+#endif
         add("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD);
         add("Game menu: save, help, quit", CMD_GAME_MENU);
     }
@@ -2249,7 +2293,7 @@ private:
     }
     void add(const string &label, command_type c, extra e = EXTRA_NONE)
     {
-        add_entry(new DeckEntry(label, c, e));
+        add_entry(new DeckEntry(label, c, e, static_cast<int>(items.size())));
     }
 };
 
@@ -2264,6 +2308,9 @@ static command_type _deck_menu()
         return CMD_NO_CMD;
     case DeckMenu::EXTRA_HINTS:
         Options.gamepad_hints = !Options.gamepad_hints;
+#ifdef STEAM_DECK
+        save_deck_settings();
+#endif
         return CMD_NO_CMD;
     case DeckMenu::EXTRA_KEYBOARD:
         gamepad::open_keyboard();

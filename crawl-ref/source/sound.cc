@@ -115,8 +115,15 @@ void play_sound(const char *file, bool interrupt_game)
         auto it = _sdl_sounds.find(file);
         if (it == _sdl_sounds.end())
             it = _sdl_sounds.emplace(file, Mix_LoadWAV(OUTS(file))).first;
-        if (it->second)
+        if (it->second && Options.sound_volume > 0)
+        {
             last_channel = Mix_PlayChannel(-1, it->second, 0);
+            if (last_channel >= 0)
+            {
+                Mix_Volume(last_channel,
+                           Options.sound_volume * MIX_MAX_VOLUME / 100);
+            }
+        }
         if (getenv("CRAWL_SOUND_DEBUG"))
         {
             fprintf(stderr, "sound: %s%s\n", file,

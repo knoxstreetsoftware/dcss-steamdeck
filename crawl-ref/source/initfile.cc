@@ -627,6 +627,7 @@ const vector<GameOption*> game_options::build_options_list()
         new BoolGameOption(SIMPLE_NAME(arena_list_eq), false),
         new BoolGameOption(SIMPLE_NAME(default_manual_training), false),
         new BoolGameOption(SIMPLE_NAME(one_SDL_sound_channel), false),
+        new IntGameOption(SIMPLE_NAME(sound_volume), 100, 0, 100),
         new BoolGameOption(SIMPLE_NAME(sounds_on), true),
         new BoolGameOption(SIMPLE_NAME(quiver_menu_focus), false),
         new BoolGameOption(SIMPLE_NAME(launcher_autoquiver), true),
@@ -2331,6 +2332,35 @@ void base_game_options::merge(const base_game_options &other)
 }
 
 
+#ifdef STEAM_DECK
+// The save folder, with a leading ~/ expanded.
+static string _deck_dir()
+{
+    string dir = SysEnv.crawl_dir;
+    if (starts_with(dir, "~/") && !SysEnv.home.empty())
+        dir = catpath(SysEnv.home, dir.substr(2));
+    return dir;
+}
+
+string deck_settings_path()
+{
+    return catpath(_deck_dir(), "deck-settings.txt");
+}
+
+void save_deck_settings()
+{
+    FILE *f = fopen_u(deck_settings_path().c_str(), "w");
+    if (!f)
+        return;
+    fprintf(f, "# Written by the game when you change these from the "
+               "controller's Menu button.\n"
+               "# Options in init.txt override these.\n");
+    fprintf(f, "gamepad_hints = %s\n", Options.gamepad_hints ? "true" : "false");
+    fprintf(f, "sound_volume = %d\n", Options.sound_volume);
+    fclose(f);
+}
+#endif
+
 void read_init_file(bool runscripts)
 {
     unwind_bool parsing_state(crawl_state.parsing_rc, true);
@@ -2369,6 +2399,22 @@ void read_init_file(bool runscripts)
         Options.line_num++;
         Options.read_option_line(extra, runscripts);
     }
+
+#ifdef STEAM_DECK
+    // Settings changed from the controller's command list, before init.txt
+    // so that init.txt wins.
+    {
+        const string deck_file = deck_settings_path();
+        FileLineInput df(deck_file.c_str());
+        if (!df.error())
+        {
+            Options.filename = deck_file;
+            Options.basefilename = get_base_filename(deck_file);
+            Options.line_num = 0;
+            Options.read_options(df, runscripts);
+        }
+    }
+#endif
 
     // Load init.txt.
     const string init_file_name = find_crawlrc();

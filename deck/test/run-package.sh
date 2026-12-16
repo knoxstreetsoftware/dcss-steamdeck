@@ -1,12 +1,15 @@
 #!/bin/bash
 # Run the packaged game in a bare Arch container (a SteamOS stand-in) with a
 # gamepad script. The package is mounted read-only; the game writes only to
-# HOME. usage: run-package.sh SCRIPT OUTDIR [INIT_TXT]
+# HOME. usage: [KEEP_HOME=1] run-package.sh SCRIPT OUTDIR [INIT_TXT]
 set -e
 script=$(realpath "$1"); out=$(realpath "$2"); init=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
 pkg=$(cd "$here/../../dist/dcss-deck" && pwd)
-mkdir -p "$out"; rm -rf "$out/home"; mkdir -p "$out/home/.local/share/dcss-deck"
+mkdir -p "$out"
+# KEEP_HOME=1 keeps saves and settings from the last run in OUTDIR.
+[ -n "${KEEP_HOME:-}" ] || rm -rf "$out/home"
+mkdir -p "$out/home/.local/share/dcss-deck"
 [ -n "$init" ] && cp "$init" "$out/home/.local/share/dcss-deck/init.txt"
 docker run --rm -u $(id -u):$(id -g) \
   -v "$pkg:/opt/dcss-deck:ro" -v "$script:/script.pad:ro" -v "$out:/out" \
