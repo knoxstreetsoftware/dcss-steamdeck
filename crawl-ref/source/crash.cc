@@ -214,6 +214,12 @@ void init_crash_handler()
         if (i == SIGHUP)
             continue;
 #endif
+#if defined(USE_TILE_LOCAL) && defined(SIGTERM)
+        // Left to SDL, which turns it into a window close, so the game saves.
+        // Steam sends SIGTERM when you exit a game from its menu.
+        if (i == SIGTERM)
+            continue;
+#endif
 #ifdef SIGQUIT
         if (i == SIGQUIT)
             continue;

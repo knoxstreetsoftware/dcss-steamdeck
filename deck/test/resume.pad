@@ -1,0 +1,7 @@
+wait 4000
+shot /out/02-title.png
+tap a
+wait 3000
+shot /out/03-resumed.png
+wait 500
+quit

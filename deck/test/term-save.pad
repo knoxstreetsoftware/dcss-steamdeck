@@ -1,0 +1,9 @@
+wait 3000
+tap a
+wait 3000
+tap x
+wait 3000
+tap x
+wait 3000
+shot /out/01-before-term.png
+wait 60000
