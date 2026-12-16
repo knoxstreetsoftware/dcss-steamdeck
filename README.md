@@ -15,7 +15,6 @@ SteamOS: no Proton, and no controller layout to set up in Steam.
 - Find all (R2 + View) lists every item, shop and staircase you've seen,
   nearest first. Select one to travel there.
 - L2 + Up/Down take the stairs you're on, or travel to the nearest ones.
-- The back buttons have defaults: L4 Find all, R4 Shout, L5 and R5 stairs.
 - Hints along the bottom show what each button does right now.
 - Menus, item screens and questions show the Deck's buttons in place of
   keyboard keys: "A Take off  X Drop", "B exit", "(A yes, B no)".

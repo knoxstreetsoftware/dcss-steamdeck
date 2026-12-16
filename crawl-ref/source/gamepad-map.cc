@@ -45,10 +45,6 @@ const binding bindings[] =
     { C::map, LAYER_BASE, B::start, CK_F2,        "Menu" },
     { C::map, LAYER_BASE, B::l3,    'X',          "Map" },
     { C::map, LAYER_BASE, B::r3,    'x',          "Look" },
-    { C::map, LAYER_BASE, B::l4,    GP_FIND_ALL,  "Find all" },
-    { C::map, LAYER_BASE, B::r4,    GP_SHOUT,     "Shout" },
-    { C::map, LAYER_BASE, B::l5,    GP_STAIRS_UP, "Stairs up" },
-    { C::map, LAYER_BASE, B::r5,    GP_STAIRS_DOWN, "Stairs down" },
 
     // LT held: using things.
     { C::map, LAYER_LT, B::a,     'q',  "Drink" },
@@ -75,7 +71,7 @@ const binding bindings[] =
     { C::map, LAYER_RT, B::down,  '^',          "Religion" },
     { C::map, LAYER_RT, B::left,  'I',          "Spells" },
     { C::map, LAYER_RT, B::right, 'A',          "Mutations" },
-    { C::map, LAYER_RT, B::back,  GP_FIND_ALL,  "Find all" },
+    { C::map, LAYER_RT, B::back,  CK_F3,        "Find all" },
     { C::map, LAYER_RT, B::start, '?',          "Help" },
 
     // Aiming and looking.
@@ -290,10 +286,6 @@ const char *button_name(button btn)
     case B::down:  return "Down";
     case B::left:  return "Left";
     case B::right: return "Right";
-    case B::l4:    return "L4";
-    case B::r4:    return "R4";
-    case B::l5:    return "L5";
-    case B::r5:    return "R5";
     default:       return "?";
     }
 }

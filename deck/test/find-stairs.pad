@@ -1,5 +1,5 @@
-# R2+View finds everything; R2+B shouts; L2+Down travels to the stairs down;
-# the Menu list has the auto-fight and explore settings.
+# R2+View finds everything; R2+B shouts; L2+Down travels to the stairs down
+# once the level is mapped (wizard mode).
 wait 3000
 tap a
 wait 3000
@@ -19,31 +19,23 @@ wait 100
 axis rt 0
 wait 1000
 shot /out/02-shout.png
-key escape
-wait 400
-tap x
-wait 6000
+key &
+wait 500
+text wiz
+key enter
+wait 500
+key {
+wait 800
+key &
+wait 300
+key {
+wait 800
 axis lt 1
 wait 100
 tap down
 wait 100
 axis lt 0
-wait 8000
+wait 10000
 shot /out/03-stairs-down.png
-tap start
-wait 800
-tap down
-wait 200
-tap down
-wait 200
-tap down
-wait 200
-tap a
-wait 400
-tap down
-wait 200
-tap a
-wait 400
-shot /out/04-menu.png
 wait 300
 quit

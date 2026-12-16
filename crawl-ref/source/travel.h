@@ -100,6 +100,9 @@ level_id find_up_level(level_id curr, bool up_branch = false);
 level_id find_down_level(level_id curr);
 
 void start_translevel_travel(const level_pos &pos);
+// Travel to the level above or below, by the nearest known stairs, without
+// the travel menu.
+void travel_to_next_level(bool up);
 
 void start_travel(const coord_def& p);
 

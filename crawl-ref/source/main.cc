@@ -2579,10 +2579,7 @@ static command_type _deck_menu()
         return CMD_NO_CMD;
 #endif
     case DeckMenu::EXTRA_FIND_ALL:
-        // The search with "." finds everything you've seen.
-        macro_buf_add('.', false, true);
-        macro_buf_add(CK_ENTER, false, true);
-        return CMD_SEARCH_STASHES;
+        return CMD_FIND_ALL;
     default:
         return m.cmd;
     }
@@ -2726,6 +2723,15 @@ void process_command(command_type cmd, command_type prev_cmd)
         if (Hints.hints_stashes)
             Hints.hints_stashes = 0;
         StashTrack.search_stashes();
+        break;
+
+    case CMD_TRAVEL_UP_LEVEL:   travel_to_next_level(true); break;
+    case CMD_TRAVEL_DOWN_LEVEL: travel_to_next_level(false); break;
+    case CMD_YELL:              yell(); break;
+
+    case CMD_FIND_ALL:
+        // The search for "." matches everything you've seen.
+        StashTrack.search_stashes(".");
         break;
 
     case CMD_INSPECT_FLOOR:

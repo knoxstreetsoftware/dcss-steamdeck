@@ -3054,6 +3054,21 @@ void start_translevel_travel(const level_pos &pos)
     _start_translevel_travel();
 }
 
+void travel_to_next_level(bool up)
+{
+    travel_cache.get_level_info(level_id::current()).update();
+    level_pos target;
+    target.id = up ? _find_up_level() : _find_down_level();
+    if (target.id.depth <= 0)
+    {
+        mpr(up ? "There's no level above this one."
+               : "There's no level below this one.");
+        return;
+    }
+    trans_travel_dest = _get_trans_travel_dest(target);
+    start_translevel_travel(target);
+}
+
 static void _start_translevel_travel_prompt()
 {
     // Update information for this level. We need it even for the prompts, so

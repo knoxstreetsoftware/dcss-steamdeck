@@ -27,7 +27,6 @@
 #include "env.h"
 #include "gamepad-test.h"
 #include "libutil.h"
-#include "macro.h"
 #include "menu.h"
 #include "nearby-danger.h"
 #include "options.h"
@@ -154,11 +153,6 @@ bool to_button(Uint8 sdl_button, button &out)
     case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     out = button::down; return true;
     case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     out = button::left; return true;
     case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    out = button::right; return true;
-    // SDL's Steam Deck driver: R4, L4, R5, L5.
-    case SDL_CONTROLLER_BUTTON_PADDLE1:       out = button::r4; return true;
-    case SDL_CONTROLLER_BUTTON_PADDLE2:       out = button::l4; return true;
-    case SDL_CONTROLLER_BUTTON_PADDLE3:       out = button::r5; return true;
-    case SDL_CONTROLLER_BUTTON_PADDLE4:       out = button::l5; return true;
     default: return false;
     }
 }
@@ -322,21 +316,8 @@ int resolve(int key)
             return 's';
         }
         return '5';
-    case GP_FIND_ALL:
-        // Search for "." (anything): every item, shop, altar and staircase
-        // you've seen, nearest first.
-        if (!crawl_state.need_save)
-            return 0;
-        // Sent after the key returned here, once it has been read.
-        macro_sendkeys_end_add_expanded('.');
-        macro_sendkeys_end_add_expanded(CK_ENTER);
-        return CONTROL('F');
     case GP_SHOUT:
-        // t asks what to say; t again shouts.
-        if (!crawl_state.need_save)
-            return 0;
-        macro_sendkeys_end_add_expanded('t');
-        return 't';
+        return crawl_state.need_save ? CK_F6 : 0;
     case GP_STAIRS_UP:
     case GP_STAIRS_DOWN:
     {
@@ -348,8 +329,7 @@ int resolve(int key)
             return up ? '<' : '>';
         // Travel to the level above or below, by the nearest stairs. On
         // D:1 there's no level above, so this never leaves the dungeon.
-        macro_sendkeys_end_add_expanded(up ? '<' : '>');
-        return 'G';
+        return up ? CK_F4 : CK_F5;
     }
     case GP_CONFIRM:
     {

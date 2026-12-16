@@ -22,7 +22,6 @@ enum class button
     back, start,
     l3, r3,          // stick clicks
     up, down, left, right, // d-pad
-    l4, r4, l5, r5, // back buttons, if Steam passes them on
     count
 };
 
@@ -66,7 +65,6 @@ enum special_key
     GP_PANEL_INFO  = -100007, // sidebar: right-click it (describe)
     GP_PANEL_PREV  = -100008, // sidebar: previous tab
     GP_PANEL_NEXT  = -100009, // sidebar: next tab
-    GP_FIND_ALL    = -100010, // search for everything known (Ctrl-F .)
     GP_STAIRS_UP   = -100011, // take the up stairs here, else travel up
     GP_STAIRS_DOWN = -100012, // take the down stairs here, else travel down
     GP_SHOUT       = -100013, // shout (t t), without the orders question

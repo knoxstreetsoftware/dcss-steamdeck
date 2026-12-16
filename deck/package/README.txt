@@ -57,9 +57,8 @@ When typing (search, travel, notes): A to enter, B to cancel,
 X for the on-screen keyboard.
 When aiming: stick to move the target, A to fire, R1/L1 to switch target.
 
-Back buttons: L4 Find all, R4 Shout, L5 Stairs up, R5 Stairs down.
-If they do nothing, Steam isn't passing them to the game. Open the
-controller settings for this game in Steam and map them to any button
+The back buttons (L4, L5, R4, R5) do nothing by default. To use them, open
+the controller settings for this game in Steam and map them to any button
 above, such as L2 + A to drink.
 
 Updates: when a newer version is out, the game says so when you start it.
