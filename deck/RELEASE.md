@@ -10,13 +10,8 @@ Then in Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and 
 
 ## What's new
 
-- View (❐) now moves a highlight over the sidebar: inventory, spells, commands and the other tabs. A uses what's highlighted, Y describes it, L1/R1 change tab, B goes back. The item list is on X there.
-- Holding the stick keeps walking until you let go. Before, you moved twice and stopped. It stops when an enemy comes into view.
-- The move arrows are smaller.
-- Bigger icons in the sidebar and menus.
-- On an item's screen, A, X and Y do its actions, such as wear, take off and drop. The hints show which.
-- Questions asked inside a list, such as "Acquire this?", now take A for yes. Before, A answered no.
-- Every command in the Menu list has an icon.
-- The Menu list starts with Game, then Info, with the commands that have no button first.
+- Check for updates on the title screen, and in the Menu list when no update is known.
+- The title screen shows the Steam Deck version: "0.35.0 for Steam Deck (deck6)".
+- With a controller connected, screens show its buttons in place of keyboard keys: menu footers ("R1 page down", "B exit"), item actions ("A Take off"), and questions ("A yes, B no").
 
-Coming from v0.35.0-deck1? Run the install command once more. From deck2 or deck3, select "Update to v0.35.0-deck5" in the Menu list.
+Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck6" in the Menu list.
