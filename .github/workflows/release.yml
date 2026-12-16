@@ -25,6 +25,15 @@ jobs:
       - name: Mark the checkout as safe for git
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
+      # The game takes its version from the 0.35.0 tag. If that tag isn't
+      # in the clone, give it the version in the file it falls back on.
+      - name: Version without the base tag
+        run: |
+          if ! git describe --match '[0-9]*' > /dev/null 2>&1; then
+            echo "0.35.0-$(git rev-list --count HEAD)-g$(git rev-parse --short HEAD)" \
+              > crawl-ref/source/util/release_ver
+          fi
+
       - name: Cache SDL
         uses: actions/cache@v4
         with:
