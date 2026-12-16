@@ -1,0 +1,62 @@
+DCSS for Steam Deck
+
+Dungeon Crawl Stone Soup 0.35 (tiles) with built-in controller support.
+Runs natively on SteamOS. No Proton needed.
+
+Install
+1. In Desktop Mode, unpack this folder somewhere, for example ~/Games/dcss-deck.
+2. Run install.sh from the folder (double-click it, or run ./install.sh).
+3. In Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and click Add.
+4. Back in Gaming Mode, it's in your library under Non-Steam.
+
+Leave the controller layout in Steam on its default (Gamepad).
+The game handles all the buttons itself.
+
+Controls
+Left stick or d-pad: move and attack. Hold the stick to run.
+Press two d-pad directions together to move diagonally.
+Right stick: look around.
+
+A      Use: stairs, shops, altars, pick up items
+B      Rest, or wait a turn if enemies are in view
+X      Explore
+Y      Fight the nearest enemy
+L1     Cast a spell
+R1     Fire
+View   Inventory
+Menu   Command list: every other command
+L3     Map
+R3     Look
+
+Hold L2 for items:
+A Drink, B Read, X Evoke, Y Ability, L1 Equip, R1 Unequip,
+Up Go up, Down Go down, Left Drop, Right Pick up, View Travel, Menu Game menu
+
+Hold R2 for info:
+A Skills, B Wait, X Overview, Y Messages, L1/R1 Change ammo,
+Up Character, Down Religion, Left Spells, Right Mutations, View Search, Menu Help
+
+In menus: d-pad to move, A to choose, B to go back, L1/R1 to change page.
+In yes/no questions, A picks the highlighted answer.
+When aiming: stick to move the target, A to fire, R1/L1 to switch target.
+
+Button hints show at the bottom of the screen. Hide them from the Menu button.
+The full list is under Menu > Controls.
+
+Typing
+Press Steam + X for the on-screen keyboard.
+When a prompt asks you to type, X opens it too.
+The touchscreen works as a mouse.
+
+Saves and options
+Saved in ~/.local/share/dcss-deck/.
+To change options, put an init.txt there. See docs/options_guide.txt.
+
+Keyboard
+A keyboard works as in normal DCSS. F2 opens the command list.
+
+License
+DCSS is free software under the GNU GPL v2 or later. See LICENSE.txt.
+
+Source: https://github.com/knoxstreetsoftware/dcss-steamdeck
+DCSS: https://github.com/crawl/crawl

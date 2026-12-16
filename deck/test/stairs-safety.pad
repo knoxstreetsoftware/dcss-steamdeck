@@ -1,0 +1,20 @@
+wait 3000
+tap a
+wait 3000
+tap a
+wait 800
+shot /out/01-a-on-exit.png
+wait 300
+axis lt 1
+wait 200
+tap up
+wait 200
+axis lt 0
+wait 800
+shot /out/02-leave-prompt.png
+wait 300
+tap a
+wait 800
+shot /out/03-after-a.png
+wait 500
+quit

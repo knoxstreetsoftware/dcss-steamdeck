@@ -1,0 +1,23 @@
+# No init.txt, no name: title, Dungeon Crawl, species, background,
+# weapon, name prompt, all with A.
+wait 3000
+tap a
+wait 1500
+shot /out/01-menu.png
+tap a
+wait 1200
+shot /out/02-species.png
+tap a
+wait 1200
+shot /out/03-background.png
+tap a
+wait 1200
+shot /out/04-next.png
+tap a
+wait 1500
+shot /out/05-next.png
+tap a
+wait 4000
+shot /out/06-game.png
+wait 500
+quit

@@ -1,0 +1,68 @@
+wait 2500
+tap a
+wait 4000
+shot /out/00-game.png
+wait 300
+tap r3
+wait 300
+axis rx 1
+wait 500
+axis rx 0
+wait 300
+tap x
+wait 600
+shot /out/01-look-describe.png
+wait 300
+tap b
+wait 300
+tap b
+wait 500
+tap rb
+wait 500
+shot /out/02-fire.png
+wait 300
+tap b
+wait 300
+tap lb
+wait 600
+shot /out/03-cast.png
+wait 300
+tap b
+wait 300
+axis rt 1
+wait 200
+tap y
+wait 600
+axis rt 0
+wait 300
+shot /out/04-messages.png
+wait 300
+tap b
+wait 300
+axis lt 1
+wait 200
+tap a
+wait 600
+axis lt 0
+wait 300
+shot /out/05-drink.png
+wait 300
+tap b
+wait 300
+tap x
+wait 3000
+axis lt 1
+wait 200
+tap left
+wait 600
+axis lt 0
+wait 300
+shot /out/06-drop.png
+wait 300
+tap a
+wait 300
+tap x
+wait 600
+shot /out/07-dropped.png
+wait 500
+quit

@@ -6,3 +6,7 @@
 *.sublime-workspace
 *.sublime-project
 games.d/
+deck/build/
+dist/
+deck/test/out/
+crawl-ref/source/.install-path-cflags

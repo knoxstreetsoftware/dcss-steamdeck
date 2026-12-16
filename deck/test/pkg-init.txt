@@ -1,0 +1,4 @@
+name = Tester
+species = Minotaur
+background = Fighter
+weapon = war axe
