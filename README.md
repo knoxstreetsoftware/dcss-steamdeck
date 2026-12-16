@@ -1,13 +1,51 @@
 # DCSS for Steam Deck
 
-[Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) 0.35.0 (tiles) with
-built-in controller support and sound effects, packaged to run natively on
-SteamOS.
+[Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) 0.35.0 (tiles),
+made to play on the Steam Deck with its own controls. Runs natively on
+SteamOS: no Proton, and no controller layout to set up in Steam.
 
-Every command is on the controller. What a button does depends on the screen:
-on the map A uses stairs and picks up items, in a menu it chooses, in a
-yes/no question it picks the highlighted answer. Hold L2 or R2 for two more
-sets of commands. Button hints show at the bottom of the screen.
+## What's different from regular DCSS
+
+**Every command on the controller**
+
+- What a button does depends on the screen. On the map A uses stairs, shops
+  and items on the floor; in a menu it chooses; in a question it answers yes.
+- Hold L2 for items (drink, read, equip, drop) or R2 for info (skills,
+  character, messages).
+- Hints along the bottom show what each button does right now.
+- Menus, item screens and questions show the Deck's buttons in place of
+  keyboard keys: "A Take off  X Drop", "B exit", "(A yes, B no)".
+
+**Moving**
+
+- Tilt the stick a little to aim: arrows around your character show the
+  direction, so diagonal steps are easy. Push further to step.
+- Hold to keep walking. You stop when an enemy comes into view.
+- Two d-pad directions together make a diagonal.
+
+**Sidebar and menus**
+
+- View (❐) moves a highlight over the inventory, spells and other tabs.
+  A uses what's highlighted, Y describes it, L1/R1 change tab.
+- On an item's screen, A, X and Y do its actions: wear, take off, drink,
+  drop.
+- Menu (≡) opens a list of every other command, with icons. Commands with no
+  button of their own come first.
+- Typing prompts: A to enter, B to cancel, X for the on-screen keyboard.
+
+**Sized for the Deck**
+
+- Full screen, with bigger text, tiles and icons for the 7-inch screen. On a
+  monitor or TV everything scales up.
+- Sound effects on, from the crawl-sounds pack.
+
+**At home on SteamOS**
+
+- One command to install. The game adds its library art and icon to Steam.
+- Updates in the game: check from the title screen or the Menu list, and it
+  downloads while you play. Saves are kept.
+- Exit Game from Steam saves your game.
+- Opens straight to the title screen, which shows the version.
 
 ## Install
 
@@ -22,7 +60,9 @@ sets of commands. Button hints show at the bottom of the screen.
    click Add Selected Programs.
 4. Back in Gaming Mode, it's in your library under Non-Steam.
 
-To update, run the same command again. Saves are kept.
+To update, select Check for updates on the title screen, or "Update to ..."
+in the Menu (≡) list when the game says a new version is out. Saves are kept.
+Coming from v0.35.0-deck1, run the install command again once.
 
 Leave the controller layout in Steam on its default (Gamepad). The full
 controls are in [deck/package/README.txt](deck/package/README.txt), which
@@ -75,6 +115,8 @@ All in `crawl-ref/source/`:
   (map, aiming, menu, yes/no, typing), handles sticks, d-pad diagonals,
   hold-to-walk and repeats, and turns it all into key presses.
 - `windowmanager-sdl.cc`: controller events go through `wait_event`.
+- `deck-update.{h,cc}`: the version shown in game, and updating (runs
+  `deck/package/update.sh`).
 - `main.cc`: the Menu-button command list (`CMD_DECK_MENU`, also F2) and the
   Controls screen.
 - `tilesdl.cc`, `ui.cc`: draw the button legend.

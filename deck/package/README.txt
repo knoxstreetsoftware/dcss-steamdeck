@@ -9,8 +9,8 @@ Install
 3. In Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and click Add.
 4. Back in Gaming Mode, it's in your library under Non-Steam.
 
-The game adds its library art to Steam the first time you play it.
-It shows after Steam restarts.
+The game adds its library art and icon to Steam the first time you play it.
+They show after Steam restarts.
 
 Leave the controller layout in Steam on its default (Gamepad).
 The game handles all the buttons itself.
@@ -57,7 +57,8 @@ the controller settings for this game in Steam and map them to any button
 above, such as L2 + A to drink.
 
 Updates: when a newer version is out, the game says so when you start it.
-Select "Update to ..." in the Menu (≡) button's list. It downloads while
+Select "Update to ..." in the Menu (≡) button's list, or Check for updates
+on the title screen. It downloads while
 you play; restart the game to finish. Saves are kept.
 
 On a monitor or TV, text and tiles are bigger. Restart the game after
