@@ -6,6 +6,10 @@
 #include "AppHdr.h"
 
 #include "menu.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+# include "gamepad-map.h"
+#endif
 
 #include <cctype>
 #include <functional>
@@ -1363,8 +1367,44 @@ static string _keyhelp_format_key(const string &s)
     return make_stringf("[<w>%s</w>]", s.c_str());
 }
 
+#ifdef USE_TILE_LOCAL
+// With a controller connected, the button for a menu command, in markup, or
+// "" to show the keyboard's key.
+static string _pad_keyhelp(command_type cmd)
+{
+    if (!gamepad::connected())
+        return "";
+    gamepad::context ctx = gamepad::context::menu;
+    int key;
+    switch (cmd)
+    {
+    case CMD_MENU_PAGE_DOWN: key = CK_PGDN; break;
+    case CMD_MENU_PAGE_UP:   key = CK_PGUP; break;
+    case CMD_MENU_EXIT:      key = ESCAPE; break;
+    case CMD_MENU_ACCEPT_SELECTION:
+        ctx = gamepad::context::multimenu;
+        key = CK_ENTER;
+        break;
+    case CMD_MENU_TOGGLE_SELECTED:
+        ctx = gamepad::context::multimenu;
+        key = '.';
+        break;
+    default:
+        return "";
+    }
+    gamepad::button btn;
+    if (!gamepad::button_for_key(ctx, key, btn))
+        return "";
+    return gamepad::button_markup(btn);
+}
+#endif
+
 string menu_keyhelp_select_keys()
 {
+#ifdef USE_TILE_LOCAL
+    if (gamepad::connected())
+        return "<w>D-pad</w>";
+#endif
     const string up = command_to_string(CMD_MENU_UP);
     const string down = command_to_string(CMD_MENU_DOWN);
     return make_stringf("[<w>%s</w>|<w>%s</w>]", up.c_str(), down.c_str());
@@ -1383,6 +1423,11 @@ string pad_more_with_esc(const string &s)
 
 string menu_keyhelp_cmd(command_type cmd)
 {
+#ifdef USE_TILE_LOCAL
+    const string pad = _pad_keyhelp(cmd);
+    if (!pad.empty())
+        return pad;
+#endif
     if (cmd == CMD_MENU_PAGE_UP || cmd == CMD_MENU_PAGE_DOWN)
     {
         // always show < and > as secondary keys, if they are defined

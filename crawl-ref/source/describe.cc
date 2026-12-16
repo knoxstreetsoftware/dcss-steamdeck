@@ -4433,16 +4433,17 @@ command_type describe_item_popup(const item_def &item,
     vbox->add_child(scroller);
 
     formatted_string footer_text("", CYAN);
+    shared_ptr<Text> footer;
     if (!actions.empty())
     {
         if (!spells.empty())
             footer_text.cprintf("Select a spell, or ");
         footer_text += formatted_string(_actions_desc(actions));
-        auto footer = make_shared<Text>();
+        footer = make_shared<Text>();
         footer->set_text(footer_text);
         footer->set_margin_for_crt(1, 0, 0, 0);
         footer->set_margin_for_sdl(20, 0, 0, 0);
-        vbox->add_child(std::move(footer));
+        vbox->add_child(footer);
     }
 
 #ifdef USE_TILE_LOCAL
@@ -4529,13 +4530,15 @@ command_type describe_item_popup(const item_def &item,
     if (!actions.empty())
     {
         vector<pair<int, string>> pad_actions;
-        string footer = _actions_desc(actions);
-        if (!footer.empty() && footer.back() == '.')
-            footer.pop_back();
-        for (string part : split_string(",", footer))
+        vector<string> parts;
+        string action_line = _actions_desc(actions);
+        if (!action_line.empty() && action_line.back() == '.')
+            action_line.pop_back();
+        for (string part : split_string(",", action_line))
         {
             if (starts_with(part, "or "))
                 part = part.substr(3);
+            parts.push_back(part);
             const auto open = part.find('('), close = part.find(')');
             if (open == string::npos || close != open + 2)
                 continue;
@@ -4548,6 +4551,30 @@ command_type describe_item_popup(const item_def &item,
             pad_actions.emplace_back(key, label);
         }
         gamepad::set_item_actions(popup.get(), pad_actions);
+
+        // Show the buttons in place of their keys; the actions with no
+        // button keep theirs.
+        if (gamepad::connected() && footer)
+        {
+            string pad_line = gamepad::item_buttons_text();
+            string rest;
+            for (const string &part : parts)
+            {
+                const auto open = part.find('(');
+                if (open != string::npos && open + 1 < part.size()
+                    && gamepad::item_key_on_button(part[open + 1]))
+                {
+                    continue;
+                }
+                rest += (rest.empty() ? "" : ", ") + trimmed_string(part);
+            }
+            if (!rest.empty())
+                pad_line += "   <cyan>" + replace_all(rest, "<", "<<") + "</cyan>";
+            formatted_string fs(spells.empty() ? "" : "Select a spell, or ",
+                                CYAN);
+            fs += formatted_string::parse_string(pad_line);
+            footer->set_text(fs);
+        }
     }
     ON_UNWIND { gamepad::set_item_actions(nullptr, {}); };
 #endif

@@ -6,6 +6,10 @@
 #include "AppHdr.h"
 
 #include "acquire.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+# include "gamepad-map.h"
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -1590,6 +1594,9 @@ string AcquireMenu::get_keyhelp(bool) const
                entry.text.c_str(),
                Options.easy_confirm == easy_confirm_type::none ? "Y" : "y",
                col.c_str());
+#ifdef USE_TILE_LOCAL
+        help = gamepad::yesno_text(help, true);
+#endif
     }
     else
         help = "\n";

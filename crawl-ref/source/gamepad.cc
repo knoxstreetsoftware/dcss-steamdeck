@@ -862,6 +862,47 @@ void set_item_actions(const void *screen,
     take(2, [](int) { return true; });
 }
 
+std::string item_buttons_text()
+{
+    static const button slots[3] = { button::a, button::x, button::y };
+    std::string text;
+    for (int i = 0; i < 3; ++i)
+    {
+        if (!st.item_button[i].first)
+            continue;
+        if (!text.empty())
+            text += "   ";
+        text += legend_entry(slots[i], st.item_button[i].second);
+    }
+    return text;
+}
+
+bool item_key_on_button(int key)
+{
+    for (const auto &slot : st.item_button)
+        if (slot.first && slot.first == key)
+            return true;
+    return false;
+}
+
+std::string yesno_text(const std::string &text, bool markup)
+{
+    if (!connected())
+        return text;
+    const std::string buttons = markup
+        ? "(" + button_markup(button::a) + " yes, "
+              + button_markup(button::b) + " no)"
+        : "(A yes, B no)";
+    std::string out = text;
+    for (const char *yn : { "(y/n)", "(Y/n)", "(y/N)", "(Y/N)" })
+    {
+        const std::string::size_type at = out.find(yn);
+        if (at != std::string::npos)
+            out.replace(at, strlen(yn), buttons);
+    }
+    return out;
+}
+
 void open_keyboard()
 {
     // Steam opens its on-screen keyboard for this link, in Game Mode and on

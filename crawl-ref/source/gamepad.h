@@ -53,6 +53,17 @@ bool panel_cursor(coord_def &at);
 void set_item_actions(const void *screen,
                       const std::vector<std::pair<int, std::string>> &actions);
 
+// The item screen's actions on A, X and Y, as "A Take off  X Drop", in
+// markup. "" when none are set.
+std::string item_buttons_text();
+
+// Is this item action key on one of those buttons?
+bool item_key_on_button(int key);
+
+// With a controller connected, swaps "(y/n)", "(Y/n)", "(y/N)" and "(Y/N)"
+// for "(A yes, B no)". `markup` colours the buttons. Unchanged otherwise.
+std::string yesno_text(const std::string &text, bool markup);
+
 // The legend to draw, in formatted-string markup, or "" for none.
 std::string current_legend();
 

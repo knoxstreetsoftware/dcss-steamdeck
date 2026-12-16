@@ -6,6 +6,10 @@
 #include "AppHdr.h"
 
 #include "shopping.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+# include "gamepad-map.h"
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -1315,6 +1319,13 @@ void ShopMenu::purchase_selected()
                too_expensive ? "This will use your shop voucher." : "",
                Options.easy_confirm == easy_confirm_type::none ? "Y" : "y",
                col.c_str()));
+#ifdef USE_TILE_LOCAL
+    if (gamepad::connected())
+    {
+        more = formatted_string::parse_string(gamepad::yesno_text(
+                   more.to_colour_string(LIGHTGREY), true));
+    }
+#endif
     more += old_more;
     update_more();
     if (!yesno(nullptr, true, 'n', false, false, true))

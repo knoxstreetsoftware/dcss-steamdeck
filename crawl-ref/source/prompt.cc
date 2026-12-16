@@ -6,6 +6,10 @@
 #include "AppHdr.h"
 #include <climits> // UCHAR_MAX
 #include <cmath> // isnan
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+# include "gamepad-map.h"
+#endif
 
 #include "prompt.h"
 
@@ -151,6 +155,11 @@ int yesno(const char *str, bool allow_lowercase, int default_answer, bool clear_
         || ui::has_layout() // already in a popup; no choice but to use another one
         || Options.prompt_menu; // options want us to use a popup
     use_popup = use_popup && str && allow_popup;
+#ifdef USE_TILE_LOCAL
+    // The popup has Yes and No to pick; the message line needs the buttons.
+    if (!use_popup)
+        prompt = gamepad::yesno_text(prompt, false);
+#endif
 
     // MF_ANYPRINTABLE is here because we are running a loop manually
     // XX don't do this

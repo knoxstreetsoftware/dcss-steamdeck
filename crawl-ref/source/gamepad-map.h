@@ -72,6 +72,13 @@ bool is_special(int key);
 // One legend entry: the button, in its colour, then the label.
 std::string legend_entry(button btn, const std::string &label);
 
+// A button as shown in text: its symbol in its colour, in markup.
+std::string button_markup(button btn);
+
+// The button that sends `key` on this screen, without a trigger held. False
+// if none does.
+bool button_for_key(context ctx, int key, button &btn);
+
 // Does some button on the map send `key`, in any trigger layer?
 bool map_has_key(int key);
 

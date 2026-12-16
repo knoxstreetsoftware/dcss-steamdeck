@@ -362,6 +362,26 @@ std::string legend(context ctx, layer lyr, bool full)
     return out;
 }
 
+std::string button_markup(button btn)
+{
+    const char *colour = _button_colour(btn);
+    return std::string("<") + colour + ">" + button_glyph(btn) + "</"
+           + colour + ">";
+}
+
+bool button_for_key(context ctx, int key, button &btn)
+{
+    for (const binding &b : bindings)
+    {
+        if (b.ctx == ctx && b.lyr == LAYER_BASE && b.key == key)
+        {
+            btn = b.btn;
+            return true;
+        }
+    }
+    return false;
+}
+
 std::string legend_entry(button btn, const std::string &label)
 {
     const char *colour = _button_colour(btn);
