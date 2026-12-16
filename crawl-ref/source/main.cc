@@ -2145,8 +2145,11 @@ static void _show_gamepad_controls()
             const string label = label_for(p.ctx, p.lyr, btn);
             if (label.empty())
                 continue;
-            fs.add_text(make_stringf("  %-6s %s\n", button_name(btn),
-                                     label.c_str()));
+            string name = button_name(btn);
+            if (name != button_glyph(btn))
+                name = string(button_glyph(btn)) + " " + name;
+            name += string(max(1, 8 - strwidth(name)), ' ');
+            fs.add_text("  " + name + label + "\n");
         }
     }
     fs.add_text("\nSteam + X opens the on-screen keyboard anywhere.\n");

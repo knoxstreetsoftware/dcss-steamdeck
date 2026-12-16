@@ -31,12 +31,14 @@ Menu   Command list: every other command
 L3     Map
 R3     Look
 
+View is the ❐ button left of the screen, Menu the ≡ button right of it.
+
 Hold L2 for items:
 A Drink, B Read, X Evoke, Y Ability, L1 Equip, R1 Unequip,
 Up Go up, Down Go down, Left Drop, Right Pick up, View Travel, Menu Game menu
 
 Hold R2 for info:
-A Skills, B Wait, X Overview, Y Messages, L1/R1 Change ammo,
+A Skills, B Wait, X Overview, Y Messages, L1 Spell library, R1 Next ammo,
 Up Character, Down Religion, Left Spells, Right Mutations, View Search, Menu Help
 
 In menus: d-pad to move, A to choose, B to go back, L1/R1 to change page.

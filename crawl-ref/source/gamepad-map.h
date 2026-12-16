@@ -98,6 +98,9 @@ std::string label_for(context ctx, layer lyr, button btn);
 
 // Short name of a button, as printed on the Steam Deck.
 const char *button_name(button btn);
+// The symbol printed on the button where it has one (View, Menu), else its
+// name. Used in the on-screen legend.
+const char *button_glyph(button btn);
 
 // One-line legend for the current screen, in DCSS formatted-string markup.
 // `full` lists every mapped button instead of the common ones.

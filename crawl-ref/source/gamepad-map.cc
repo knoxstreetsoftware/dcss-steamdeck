@@ -65,7 +65,7 @@ const binding bindings[] =
     { C::map, LAYER_RT, B::b,     's',          "Wait" },
     { C::map, LAYER_RT, B::x,     CONTROL('O'), "Overview" },
     { C::map, LAYER_RT, B::y,     CONTROL('P'), "Messages" },
-    { C::map, LAYER_RT, B::lb,    '(',          "Prev ammo" },
+    { C::map, LAYER_RT, B::lb,    'M',          "Spell library" },
     { C::map, LAYER_RT, B::rb,    ')',          "Next ammo" },
     { C::map, LAYER_RT, B::up,    '%',          "Character" },
     { C::map, LAYER_RT, B::down,  '^',          "Religion" },
@@ -273,6 +273,17 @@ const char *button_name(button btn)
     }
 }
 
+const char *button_glyph(button btn)
+{
+    // The Deck's View and Menu buttons are marked with symbols, not words.
+    switch (btn)
+    {
+    case B::back:  return "\u2750"; // ❐, closest to View's two squares
+    case B::start: return "\u2261"; // ≡, as on the Menu button
+    default:       return button_name(btn);
+    }
+}
+
 static const char *_button_colour(button btn)
 {
     switch (btn)
@@ -323,7 +334,7 @@ std::string legend(context ctx, layer lyr, bool full)
         }
         const std::string label = label_for(ctx, lyr, btn);
         if (!label.empty())
-            add(button_name(btn), _button_colour(btn), label);
+            add(button_glyph(btn), _button_colour(btn), label);
     }
 
     if (ctx == context::map && lyr == LAYER_BASE)
