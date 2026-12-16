@@ -357,6 +357,9 @@ private:
 };
 
 // Reads lines of text; used internally by cancellable_get_line.
+// True while a line_reader is reading a line of text.
+bool line_input_active();
+
 class line_reader
 {
 public:

@@ -450,6 +450,10 @@ context current_context()
         return context::yesno;
     if (mode == MOUSE_MODE_MORE)
         return context::more;
+    // Most text prompts (search, travel, inscribe, notes) read a line
+    // without setting a prompt mouse mode.
+    if (line_input_active())
+        return context::prompt;
 
     if (ui::has_layout())
     {

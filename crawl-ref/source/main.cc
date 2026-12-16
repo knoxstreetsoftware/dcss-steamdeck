@@ -78,6 +78,7 @@
 #include "hints.h"
 #include "hiscores.h"
 #include "initfile.h"
+#include "syscalls.h"
 #include "sound.h"
 #include "invent.h"
 #include "item-name.h"
@@ -216,6 +217,9 @@ static void _update_replay_state();
 
 static void _show_commandline_options_help();
 static void _announce_goal_message();
+#ifdef STEAM_DECK
+static void _deck_update_notice();
+#endif
 static void _god_greeting_message(bool game_start);
 static void _take_starting_note();
 static void _startup_hints_mode();
@@ -469,6 +473,9 @@ NORETURN static void _launch_game()
 
     if (!crawl_state.game_is_tutorial())
         mpr("Press <w>?</w> for a list of commands and other information.");
+#ifdef STEAM_DECK
+    _deck_update_notice();
+#endif
 
     _prep_input();
 
@@ -717,6 +724,35 @@ static string _welcome_spam_suffix()
         return " Halloween";
     return "";
 }
+
+#ifdef STEAM_DECK
+static string _first_line(const string &path)
+{
+    FILE *f = fopen_u(path.c_str(), "r");
+    if (!f)
+        return "";
+    char buf[128] = "";
+    const bool ok = fgets(buf, sizeof buf, f);
+    fclose(f);
+    return ok ? trimmed_string(buf) : "";
+}
+
+// The launcher saves the newest release's tag to latest-release.txt. Say
+// so when it isn't the one running. Builds from source (no VERSION.txt, or
+// a version with a commit hash) are left alone.
+static void _deck_update_notice()
+{
+    const string current = _first_line("VERSION.txt");
+    const string latest = _first_line(deck_file_path("latest-release.txt"));
+    if (current.empty() || latest.empty() || current == latest
+        || current.find("-g") != string::npos)
+    {
+        return;
+    }
+    mprf(MSGCH_PLAIN, "<lightcyan>Update available: %s. In Desktop Mode, "
+         "run the install command again.</lightcyan>", latest.c_str());
+}
+#endif
 
 // A one-liner upon game start to mention the orb.
 static void _announce_goal_message()

@@ -43,7 +43,19 @@ Up Character, Down Religion, Left Spells, Right Mutations, View Search, Menu Hel
 
 In menus: d-pad to move, A to choose, B to go back, L1/R1 to change page.
 In yes/no questions, A picks the highlighted answer.
+When typing (search, travel, notes): A to enter, B to cancel,
+X for the on-screen keyboard.
 When aiming: stick to move the target, A to fire, R1/L1 to switch target.
+
+The back buttons (L4, L5, R4, R5) do nothing by default. To use them, open
+the controller settings for this game in Steam and map them to any button
+above, such as L2 + A to drink.
+
+Updates: when a newer version is out, the game says so when you start it.
+Run the install command again in Desktop Mode to update. Saves are kept.
+
+On a monitor or TV, text and tiles are bigger. Restart the game after
+docking or undocking.
 
 Button hints show at the bottom of the screen. Hide them from the Menu button.
 The full list is under Menu > Controls.

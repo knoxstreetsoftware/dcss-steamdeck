@@ -598,8 +598,18 @@ int line_reader::getkey()
     return getchm();
 }
 
+static int _line_input_depth = 0;
+
+bool line_input_active()
+{
+    return _line_input_depth > 0;
+}
+
 int line_reader::read_line_core(bool reset_cursor)
 {
+    // Lets the controller code know a text prompt is up.
+    ++_line_input_depth;
+    ON_UNWIND { --_line_input_depth; };
     length = strlen(buffer);
     int width = strwidth(buffer);
 

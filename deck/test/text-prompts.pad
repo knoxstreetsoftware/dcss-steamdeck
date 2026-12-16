@@ -1,0 +1,40 @@
+wait 3000
+tap a
+wait 3000
+axis rt 1
+wait 300
+tap back
+wait 300
+axis rt 0
+wait 800
+shot /out/01-search.png
+tap b
+wait 600
+shot /out/02-search-cancelled.png
+axis rt 1
+wait 300
+tap back
+wait 300
+axis rt 0
+wait 800
+text dagger
+wait 300
+tap a
+wait 800
+shot /out/03-search-submitted.png
+tap b
+wait 400
+tap b
+wait 400
+axis lt 1
+wait 300
+tap back
+wait 300
+axis lt 0
+wait 800
+shot /out/04-travel.png
+tap b
+wait 600
+shot /out/05-travel-cancelled.png
+wait 300
+quit

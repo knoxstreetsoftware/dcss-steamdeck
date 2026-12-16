@@ -2342,9 +2342,14 @@ static string _deck_dir()
     return dir;
 }
 
+string deck_file_path(const string &name)
+{
+    return catpath(_deck_dir(), name);
+}
+
 string deck_settings_path()
 {
-    return catpath(_deck_dir(), "deck-settings.txt");
+    return deck_file_path("deck-settings.txt");
 }
 
 void save_deck_settings()
