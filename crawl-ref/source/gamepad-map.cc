@@ -165,6 +165,14 @@ bool is_diagonal(direction d)
 
 }
 
+bool map_has_key(int key)
+{
+    for (const binding &b : bindings)
+        if (b.ctx == C::map && b.key == key)
+            return true;
+    return false;
+}
+
 bool is_special(int key)
 {
     return key <= GP_INTERACT && key >= GP_PANEL_NEXT;

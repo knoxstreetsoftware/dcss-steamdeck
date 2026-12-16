@@ -8,14 +8,6 @@ tap b
 wait 500
 tap start
 wait 600
-tap up
-wait 150
-tap up
-wait 150
-tap up
-wait 150
-tap up
-wait 150
 tap a
 wait 800
 shot /out/02-controls.png

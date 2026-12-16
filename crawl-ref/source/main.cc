@@ -2359,47 +2359,8 @@ public:
             return false;
         };
 
-        section("Use");
-        add("Use an ability", CMD_USE_ABILITY);
-        add("Cast a spell", CMD_CAST_SPELL);
-        add("Learn a spell", CMD_MEMORISE_SPELL);
-        add("Fire", CMD_FIRE, TILE_MI_ARROW);
-        add("Choose what to fire", CMD_QUIVER_ITEM, TILE_MI_DART);
-        add("Drink", CMD_QUAFF, TILE_UNSEEN_POTION);
-        add("Read", CMD_READ, TILE_UNSEEN_SCROLL);
-        add("Evoke", CMD_EVOKE, TILE_UNSEEN_WAND);
-        add("Equip", CMD_EQUIP, TILE_UNSEEN_ARMOUR);
-        add("Unequip", CMD_UNEQUIP, TILE_UNSEEN_RING);
-        add("Pick up", CMD_PICKUP, TILE_UNSEEN_ITEM);
-        add("Drop", CMD_DROP);
-        add("Inscribe an item", CMD_INSCRIBE_ITEM, TILE_SCROLL);
-
-        section("Move");
-        add("Explore", CMD_EXPLORE);
-        add("Rest", CMD_REST);
-        add("Wait a turn", CMD_WAIT);
-        add("Travel to another level", CMD_INTERLEVEL_TRAVEL);
-        add("Map", CMD_DISPLAY_MAP);
-        add("Search for items and places", CMD_SEARCH_STASHES);
-        add("Go up stairs", CMD_GO_UPSTAIRS, TILE_DNGN_STONE_STAIRS_UP);
-        add("Go down stairs", CMD_GO_DOWNSTAIRS, TILE_DNGN_STONE_STAIRS_DOWN);
-        add("Open a door", CMD_OPEN_DOOR, TILE_DNGN_OPEN_DOOR);
-        add("Close a door", CMD_CLOSE_DOOR, TILE_DNGN_CLOSED_DOOR);
-        add("Shout or command allies", CMD_SHOUT, TILE_UNSEEN_MONSTER);
-
-        section("Info");
-        add("Inventory", CMD_DISPLAY_INVENTORY);
-        add("Character", CMD_RESISTS_SCREEN);
-        add("Skills", CMD_DISPLAY_SKILLS);
-        add("Spells", CMD_DISPLAY_SPELLS, TILE_UNSEEN_BOOK);
-        add("Religion", CMD_DISPLAY_RELIGION);
-        add("Mutations", CMD_DISPLAY_MUTATIONS);
-        add("Dungeon overview", CMD_DISPLAY_OVERMAP);
-        add("Runes", CMD_DISPLAY_RUNES, TILE_RUNE_VAULTS);
-        add("Known items", CMD_DISPLAY_KNOWN_OBJECTS);
-        add("Message log", CMD_REPLAY_MESSAGES);
-        add("Look around", CMD_LOOK_AROUND, TILEG_CMD_LOOKUP_HELP);
-
+        // Game first, then Info, then the rest. In each section, commands
+        // with no button of their own come first.
         section("Game");
 #ifdef STEAM_DECK
         update_tag = _deck_update_tag();
@@ -2407,14 +2368,61 @@ public:
             add(_deck_update_label(update_tag), CMD_NO_CMD, EXTRA_UPDATE,
                 TILEG_CMD_SAVE_GAME_NOW);
 #endif
-        add("Controls", CMD_NO_CMD, EXTRA_CONTROLS, TILEG_CMD_DISPLAY_COMMANDS);
-        add(Options.gamepad_hints ? "Hide button hints" : "Show button hints",
+        row("Controls", CMD_NO_CMD, EXTRA_CONTROLS,
+            TILEG_CMD_DISPLAY_COMMANDS);
+        row(Options.gamepad_hints ? "Hide button hints" : "Show button hints",
             CMD_NO_CMD, EXTRA_HINTS);
 #ifdef USE_SOUND
-        add(_volume_label(), CMD_NO_CMD, EXTRA_VOLUME);
+        row(_volume_label(), CMD_NO_CMD, EXTRA_VOLUME);
 #endif
-        add("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD, TILEG_CMD_KEYBOARD);
-        add("Game menu: save, help, quit", CMD_GAME_MENU);
+        row("On-screen keyboard", CMD_NO_CMD, EXTRA_KEYBOARD,
+            TILEG_CMD_KEYBOARD);
+        row("Game menu: save, help, quit", CMD_GAME_MENU);
+        flush();
+
+        section("Info");
+        add("Message log", CMD_REPLAY_MESSAGES);
+        row("Inventory", CMD_DISPLAY_INVENTORY);
+        row("Character", CMD_RESISTS_SCREEN);
+        row("Skills", CMD_DISPLAY_SKILLS);
+        row("Spells", CMD_DISPLAY_SPELLS, TILE_UNSEEN_BOOK);
+        row("Religion", CMD_DISPLAY_RELIGION);
+        row("Mutations", CMD_DISPLAY_MUTATIONS);
+        row("Dungeon overview", CMD_DISPLAY_OVERMAP);
+        row("Runes", CMD_DISPLAY_RUNES, TILE_RUNE_VAULTS);
+        row("Known items", CMD_DISPLAY_KNOWN_OBJECTS);
+        row("Look around", CMD_LOOK_AROUND, TILEG_CMD_LOOKUP_HELP);
+        flush();
+
+        section("Use");
+        row("Use an ability", CMD_USE_ABILITY);
+        row("Cast a spell", CMD_CAST_SPELL);
+        row("Learn a spell", CMD_MEMORISE_SPELL);
+        row("Fire", CMD_FIRE, TILE_MI_ARROW);
+        row("Choose what to fire", CMD_QUIVER_ITEM, TILE_MI_DART);
+        row("Drink", CMD_QUAFF, TILE_UNSEEN_POTION);
+        row("Read", CMD_READ, TILE_UNSEEN_SCROLL);
+        row("Evoke", CMD_EVOKE, TILE_UNSEEN_WAND);
+        row("Equip", CMD_EQUIP, TILE_UNSEEN_ARMOUR);
+        row("Unequip", CMD_UNEQUIP, TILE_UNSEEN_RING);
+        row("Pick up", CMD_PICKUP, TILE_UNSEEN_ITEM);
+        row("Drop", CMD_DROP);
+        row("Inscribe an item", CMD_INSCRIBE_ITEM, TILE_SCROLL);
+        flush();
+
+        section("Move");
+        row("Explore", CMD_EXPLORE);
+        row("Rest", CMD_REST);
+        row("Wait a turn", CMD_WAIT);
+        row("Travel to another level", CMD_INTERLEVEL_TRAVEL);
+        row("Map", CMD_DISPLAY_MAP);
+        row("Search for items and places", CMD_SEARCH_STASHES);
+        row("Go up stairs", CMD_GO_UPSTAIRS, TILE_DNGN_STONE_STAIRS_UP);
+        row("Go down stairs", CMD_GO_DOWNSTAIRS, TILE_DNGN_STONE_STAIRS_DOWN);
+        row("Open a door", CMD_OPEN_DOOR, TILE_DNGN_OPEN_DOOR);
+        row("Close a door", CMD_CLOSE_DOOR, TILE_DNGN_CLOSED_DOOR);
+        row("Shout or command allies", CMD_SHOUT, TILE_UNSEEN_MONSTER);
+        flush();
     }
 
 private:
@@ -2434,6 +2442,49 @@ private:
     void add(const string &label, command_type c, tileidx_t icon)
     {
         add(label, c, EXTRA_NONE, icon);
+    }
+
+    // Rows wait in `pending` until flush(), which adds the ones with no
+    // button first, keeping the order within each group.
+    struct pending_row
+    {
+        string label;
+        command_type cmd;
+        extra what;
+        tileidx_t icon;
+    };
+    vector<pending_row> pending;
+    void row(const string &label, command_type c, extra e = EXTRA_NONE,
+             tileidx_t icon = 0)
+    {
+        pending.push_back({label, c, e, icon});
+    }
+    void row(const string &label, command_type c, tileidx_t icon)
+    {
+        row(label, c, EXTRA_NONE, icon);
+    }
+    static bool _on_a_button(command_type c)
+    {
+        if (c == CMD_NO_CMD)
+            return false;
+        // B rests (or waits) through a special key, not the command's own.
+        if (c == CMD_REST || c == CMD_WAIT)
+            return true;
+        for (int key : command_to_keys(c))
+            if (gamepad::map_has_key(key))
+                return true;
+        return false;
+    }
+    void flush()
+    {
+        stable_sort(pending.begin(), pending.end(),
+                    [](const pending_row &a, const pending_row &b)
+                    {
+                        return !_on_a_button(a.cmd) && _on_a_button(b.cmd);
+                    });
+        for (const pending_row &r : pending)
+            add(r.label, r.cmd, r.what, r.icon);
+        pending.clear();
     }
 };
 

@@ -69,6 +69,9 @@ enum special_key
 
 bool is_special(int key);
 
+// Does some button on the map send `key`, in any trigger layer?
+bool map_has_key(int key);
+
 // Eight directions, clockwise from up.
 enum direction
 {

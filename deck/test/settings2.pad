@@ -4,11 +4,9 @@ wait 3000
 shot /out/01-no-hints.png
 tap start
 wait 600
-tap up
+tap down
 wait 150
-tap up
-wait 150
-tap up
+tap down
 wait 150
 shot /out/02-menu.png
 tap a
