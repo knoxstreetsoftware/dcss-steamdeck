@@ -2302,6 +2302,9 @@ static const char* config_defaults[] =
     "defaults/messages.txt",
     "defaults/misc.txt",
     "defaults/consumable_shortcuts.txt",
+#if defined(STEAM_DECK) && defined(USE_SOUND)
+    "defaults/deck_sounds.txt",
+#endif
 };
 
 void base_game_options::reset_loaded_state()

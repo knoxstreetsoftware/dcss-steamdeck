@@ -1,7 +1,7 @@
 DCSS for Steam Deck
 
-Dungeon Crawl Stone Soup 0.35 (tiles) with built-in controller support.
-Runs natively on SteamOS. No Proton needed.
+Dungeon Crawl Stone Soup 0.35 (tiles) with built-in controller support
+and sound effects. Runs natively on SteamOS. No Proton needed.
 
 Install
 1. In Desktop Mode, unpack this folder somewhere, for example ~/Games/dcss-deck.
@@ -48,6 +48,10 @@ Press Steam + X for the on-screen keyboard.
 When a prompt asks you to type, X opens it too.
 The touchscreen works as a mouse.
 
+Sound
+Sound effects are on. To turn them off, add this line to init.txt:
+sounds_on = false
+
 Saves and options
 Saved in ~/.local/share/dcss-deck/.
 To change options, put an init.txt there. See docs/options_guide.txt.
@@ -57,6 +61,7 @@ A keyboard works as in normal DCSS. F2 opens the command list.
 
 License
 DCSS is free software under the GNU GPL v2 or later. See LICENSE.txt.
+Sound effects: crawl-sounds, CC0. See dat/sound/README.txt.
 
 Source: https://github.com/knoxstreetsoftware/dcss-steamdeck
 DCSS: https://github.com/crawl/crawl

@@ -23,7 +23,10 @@
 #    else
 #        include <SDL2/SDL_mixer.h>
 #    endif
-    Mix_Chunk* sdl_sound_to_play = nullptr;
+#    include <map>
+// Loaded sounds, kept for the whole session. Freeing a chunk stops it,
+// so the old one-chunk scheme cut off each sound when the next began.
+static map<string, Mix_Chunk*> _sdl_sounds;
 #endif
 
 // Plays a sound based on the given message; it must match a regex pattern
@@ -109,11 +112,16 @@ void play_sound(const char *file, bool interrupt_game)
         {
             Mix_HaltChannel(last_channel);
         }
-        if (sdl_sound_to_play != nullptr)
-            Mix_FreeChunk(sdl_sound_to_play);
-
-        sdl_sound_to_play = Mix_LoadWAV(OUTS(file));
-        last_channel = Mix_PlayChannel(-1, sdl_sound_to_play, 0);
+        auto it = _sdl_sounds.find(file);
+        if (it == _sdl_sounds.end())
+            it = _sdl_sounds.emplace(file, Mix_LoadWAV(OUTS(file))).first;
+        if (it->second)
+            last_channel = Mix_PlayChannel(-1, it->second, 0);
+        if (getenv("CRAWL_SOUND_DEBUG"))
+        {
+            fprintf(stderr, "sound: %s%s\n", file,
+                    it->second ? "" : " (failed to load)");
+        }
 #endif
     } // End if (Options.sounds_on)
 }

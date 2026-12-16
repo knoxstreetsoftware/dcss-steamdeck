@@ -1,0 +1,213 @@
+# Sound effects for the Steam Deck build, from crawl-sounds:
+# https://github.com/nerdcorenet/crawl-sounds (CC0). Files are in dat/sound/.
+# Turn all sounds off with: sounds_on = false
+
+sound_file_path = dat/sound/
+
+## Housekeeping
+# This is done to circumvent other sounds when stepping over items:
+#sound += You see here:null.ogg
+sound += You see here:--version
+# This does not work because this message crosses a newline :(
+#sound += Things that are here:null.ogg
+sound += Things that are here:--version
+sound += Unknown command.:thud.ogg
+
+## Player character
+
+sound += PICKUP:item-651515.ogg
+sound += WIELD_WEAPON:metalslide-585245.ogg
+sound += MEMORISE_SPELL:magic1-125164.ogg
+
+#sound += LOW HITPOINT WARNING:weeoo.flac
+sound += LOW HITPOINT WARNING:grunt-471142.ogg
+
+sound += You enter the .*water:splash-807961.ogg
+
+sound += You finish putting on :clothing-408566.ogg
+sound += You finish removing :clothing-408566.ogg
+#sound += You finish memorising:magic1-125164.ogg
+
+sound += hits you:wince-471142.ogg
+
+sound += HP restored.:sigh-265249.ogg
+sound += Magic restored.:magic2b-125164.ogg
+
+sound += You fall .+!:fall.ogg
+
+sound += You are no longer poisoned:sigh-265249.ogg
+sound += You are .*poisoned:hurt-413186.ogg
+sound += You are covered in .*fire:burning-729395.ogg
+sound += The .*fire burns you:burning-729395.ogg
+
+sound += You have reached level [0-9]+!:levelup-682633.ogg
+
+sound += You die.:falldie.ogg
+
+#sound += Done exploring.:tada-850021.ogg
+sound += Done exploring.:bell1-331675.ogg
+
+## Spells
+sound += [Pp]archment:paper5.ogg
+sound += You pick up .+ and begin .+.:paper5.ogg
+sound += You miscast:magic2-826131.ogg
+sound += magic dart:magic-703249.ogg
+
+## Items
+
+# Scrolls
+sound += [Ss]croll:paper5.ogg
+
+# Potions
+sound += drink:gulp-788239.ogg
+#sound += [Pp]otion:waterdrop-554161.ogg
+sound += [Pp]otion:cork-506142.ogg
+
+# Gold
+# :coins2-50691.ogg
+sound += You.+have [0-9][0-9][0-9][0-9]+ gold:coins-336585.ogg
+sound += You.+have [0-9][0-9][0-9] gold:coins-336571.ogg
+sound += You.+have [0-9]+ gold:coins-776101.ogg
+sound += [Gg]old:coins-847350.ogg
+
+# Rings
+sound += \sring mail:null.ogg
+sound += \sring:ring-425966.ogg
+
+# Talismans
+sound += talisman:jinglestone-669449-731046.ogg
+
+# Weapons - swords
+#sound += dagger:metalslide-585245.ogg
+#sound += sword:metalslide-585245.ogg
+#sound += rapier:metalslide-585245.ogg
+#sound += falchion:metalslide-585245.ogg
+
+# Weapons - ranged
+sound += You shoot an arrow.:arrow-527435.ogg
+sound += throw.*boomerang:boomerang-446450.ogg
+
+# Weapons - magic
+#sound += staff:magic-826131.ogg
+#sound += wand:magic-826131.ogg
+
+## Enemies
+#sound += The .* hits you:
+#sound += You kill the:
+#sound += The .* dies!:
+
+# Snakes
+#sound += The .+ hisses:snakehiss-423454.ogg
+sound += The .+ hisses:hissing-826834.ogg
+sound += The.+python bites:slither-46631.ogg
+sound += The.+python .+misses:slither-46631.ogg
+sound += The.+adder bites:slither-46631.ogg
+sound += The.+adder .+misses:slither-46631.ogg
+sound += The.+moccasin bites:slither-46631.ogg
+sound += The.+moccasin .+misses:slither-46631.ogg
+sound += The.+eel .+misses:slither-46631.ogg
+sound += You kill the.+python:underboot-739191.ogg
+#sound += You kill the.+python:smashbug-269485.ogg
+sound += You kill the.+adder:smashbug-269485.ogg
+sound += You kill the.+moccasin:smashbug-269485.ogg
+sound += You kill the.+eel:smashbug-269485.ogg
+sound += The.+python dies!:smashbug-269485.ogg
+sound += The.+adder dies!:smashbug-269485.ogg
+sound += The.+moccasin dies!:smashbug-269485.ogg
+sound += The.+eel dies!:smashbug-269485.ogg
+
+# Worms
+sound += The .*worm:slimy-751341.ogg
+sound += The .*slug:slimy-751341.ogg
+sound += The .*plasm:slimy-751341.ogg
+sound += The .*jelly:slimy-751341.ogg
+#sound += You kill the.+worm:squishsmash-575332.ogg
+sound += You kill the.+worm:squishing-802616.ogg
+sound += You kill the.+slug:squishing-802616.ogg
+sound += You kill the.+plasm:squishing-802616.ogg
+sound += You kill the.+jelly:squishing-802616.ogg
+sound += The.+worm dies!:squishing-802616.ogg
+sound += The.+slug dies!:squishing-802616.ogg
+sound += The.+plasm dies!:squishing-802616.ogg
+sound += The.+jelly dies!:squishing-802616.ogg
+
+# Insects
+#sound += You kill the .*beetle:squishing-802616.ogg
+sound += You kill the .*beetle:crunch-655708.ogg
+sound += You kill the .*roach:crunch-655708.ogg
+sound += You kill the .*scorpion:crunch-655708.ogg
+sound += The .*beetle dies!:crunch-655708.ogg
+sound += The .*roach dies!:crunch-655708.ogg
+sound += The .*scorpion dies!:crunch-655708.ogg
+
+# Rodents
+sound += You encounter a .*rat:ratting-143250.ogg
+sound += You encounter a .*quokka:ratting-143250.ogg
+sound += You encounter a .*bat:batting-546823.ogg
+#sound += The .*bat hits you:batting-546823.ogg
+sound += The .*bat:batting-546823.ogg
+sound += You kill the.+rat:rat-288941.ogg
+sound += You kill the.+quokka:rat-288941.ogg
+sound += You kill the.+bat:rat-288941.ogg
+sound += The.+rat dies!:rat-288941.ogg
+sound += The.+quokka dies!:rat-288941.ogg
+sound += The.+bat dies!:rat-288941.ogg
+sound += Your.+rat dies!:rat-288941.ogg
+sound += Your.+quokka dies!:rat-288941.ogg
+sound += Your.+bat dies!:rat-288941.ogg
+
+# Lizards
+sound += You kill the .*lizard:crunch-655708.ogg
+sound += You kill the .*iguana:crunch-655708.ogg
+sound += The .*lizard.* dies!:crunch-655708.ogg
+sound += The .*iguana.* dies!:crunch-655708.ogg
+
+# Dogs
+#sound +=  barks!:dogbark-503021.ogg
+sound +=  barks!:dogbark-770029.ogg
+sound += The .*hound hits you:doggrowl-625501.ogg
+sound += The .*gnoll hits you:doggrowl-625501.ogg
+sound += The .*jackal hits you:doggrowl-625501.ogg
+sound += The .*wolf hits you:doggrowl-625501.ogg
+sound += The .*raiju hits you:doggrowl-625501.ogg
+sound += You kill your .*inugami:dogyelp-160478.ogg
+sound += You kill the .*hound:dogyelp-160478.ogg
+sound += You kill the .*gnoll:dogyelp-160478.ogg
+sound += You kill the .*jackal:dogyelp-160478.ogg
+sound += You kill the .*wolf:dogyelp-160478.ogg
+sound += You kill the .*raiju:dogyelp-160478.ogg
+sound += The .*hound.* dies!:dogyelp-160478.ogg
+sound += The .*gnoll.* dies!:dogyelp-160478.ogg
+sound += The .*jackal.* dies!:dogyelp-160478.ogg
+sound += The .*wolf.* dies!:dogyelp-160478.ogg
+sound += The .*raiju.* dies!:dogyelp-160478.ogg
+
+# Smaller monsters
+sound += The .*kobold.* shouts:shout2-718967.ogg
+sound += The .*goblin.* shouts:shout2-718967.ogg
+sound += You kill the .*kobold.*:smallmonsterpain-567998.ogg
+sound += You kill the .*goblin.*:smallmonsterpain-567998.ogg
+sound += .*kobold.* dies!:smallmonsterpain-567998.ogg
+sound += .*goblin.* dies!:smallmonsterpain-567998.ogg
+
+sound += butterfl:butterfly-198818.ogg
+
+# Branches
+sound += You hear the sound of rushing water.:water-730154.ogg
+sound += You hear the hiss of flowing sand.:sand-778568.ogg
+sound += You hear the roar of battle.:battlecrowd-764267.ogg
+
+# Other
+sound += \sfire:flame-507724.ogg
+sound += \sflame:flame-507724.ogg
+sound += \sflaming:flame-507724.ogg
+sound += \sfreeze:ice-380493.ogg
+sound += You are frozen:ice-380493.ogg
+sound += The .+ bites:stab1-851647.ogg
+sound += shouts!:shout1-718967.ogg
+sound += You kill :monsterpain-567998.ogg
+sound += You destroy :monsterpain-567998.ogg
+#sound += The .+ dies!:monsterpain-567998.ogg
+#sound += The .+ is destroyed!:monsterpain-567998.ogg
+sound += dies!:monsterpain-567998.ogg
+sound += You feel a bit more experienced.:sigh-265249.ogg

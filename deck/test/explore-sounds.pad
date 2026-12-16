@@ -1,0 +1,18 @@
+wait 3000
+tap a
+wait 3000
+tap x
+wait 2500
+tap y
+wait 1500
+tap y
+wait 1500
+tap x
+wait 2500
+tap y
+wait 1500
+tap x
+wait 2500
+tap x
+wait 2500
+quit
