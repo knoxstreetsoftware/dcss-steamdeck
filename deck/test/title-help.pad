@@ -1,0 +1,38 @@
+# Title screen: Y rolls a name. Instructions: X lists the help page's
+# choices; picking one opens it. B goes back to the contents, then out.
+wait 3000
+shot /out/01-title.png
+tap y
+wait 500
+shot /out/02-new-name.png
+tap down
+wait 200
+tap down
+wait 200
+tap down
+wait 200
+tap down
+wait 200
+tap down
+wait 200
+tap a
+wait 1000
+shot /out/03-help.png
+tap x
+wait 800
+shot /out/04-choices.png
+tap down
+wait 200
+tap a
+wait 1000
+shot /out/05-picked.png
+wait 300
+tap b
+wait 800
+shot /out/06-back.png
+wait 300
+tap b
+wait 800
+shot /out/07-closed.png
+wait 300
+quit

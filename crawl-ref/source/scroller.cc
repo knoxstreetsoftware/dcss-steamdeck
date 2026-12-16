@@ -7,6 +7,9 @@
 
 #include "scroller.h"
 #include "stringutil.h"
+#ifdef USE_TILE_LOCAL
+# include "macro.h"
+#endif
 
 using namespace ui;
 
@@ -110,6 +113,35 @@ int formatted_scroller::show()
     m_contents_dirty = false;
     bool done = false;
     popup->on_keydown_event([&done, &text, this](const KeyEvent& ev) {
+#ifdef USE_TILE_LOCAL
+        if (ev.key() == PICK_KEY)
+        {
+            // The controller: list the page's key choices, and press the
+            // one picked.
+            const auto choices = key_choices();
+            if (choices.empty())
+                return true;
+            Menu pick(MF_SINGLESELECT | MF_ARROWS_SELECT | MF_INIT_HOVER
+                      | MF_ALLOW_FORMATTING);
+            pick.set_title(new MenuEntry("Choose", MEL_TITLE));
+            for (const auto &choice : choices)
+            {
+                // Shown as "A - Overview", and the key picks it too.
+                auto me = new MenuEntry(choice.second, MEL_ITEM, 1,
+                                        choice.first);
+                me->data = reinterpret_cast<void *>(
+                    static_cast<intptr_t>(choice.first));
+                pick.add_entry(me);
+            }
+            const auto chosen = pick.show();
+            if (!chosen.empty())
+            {
+                macro_buf_add(static_cast<int>(
+                    reinterpret_cast<intptr_t>(chosen[0]->data)));
+            }
+            return true;
+        }
+#endif
         m_lastch = ev.key();
         const maybe_bool pkey_result = process_key(m_lastch);
         // done = !process_key(m_lastch);
@@ -159,6 +191,9 @@ int formatted_scroller::show()
     if (m_flags & FS_START_AT_END)
         scroll_to_end();
 
+#ifdef USE_TILE_LOCAL
+    m_popup = popup.get();
+#endif
     open_scrollers.push_back(this);
     if (m_scroll_dirty)
     {
@@ -194,6 +229,98 @@ void formatted_scroller::set_scroll(int y)
         m_scroll_dirty = true;
     }
 }
+
+#ifdef USE_TILE_LOCAL
+formatted_scroller *formatted_scroller::top_open()
+{
+    if (open_scrollers.empty())
+        return nullptr;
+    formatted_scroller *top = open_scrollers.back();
+    return top->m_popup && ui::top_layout().get() == top->m_popup ? top
+                                                                    : nullptr;
+}
+
+// A key as the text writes it: one printable character.
+static int _choice_key(const string &s)
+{
+    return s.size() == 1 && s[0] > ' ' && s[0] < 127 ? s[0] : 0;
+}
+
+vector<pair<int, string>> formatted_scroller::key_choices() const
+{
+    if (!m_key_choices)
+        return {};
+    // Choices at a line start (the first column), then the rest (later
+    // columns), so the list reads down each column.
+    vector<pair<int, string>> out, later;
+    // Text runs with their colour, split at line ends.
+    vector<pair<string, int>> runs;
+    int colour = LIGHTGREY;
+    for (const auto &op : contents.ops)
+    {
+        if (op.type == FSOP_COLOUR)
+            colour = op.colour;
+        else if (op.type == FSOP_TEXT)
+        {
+            string::size_type from = 0;
+            while (from <= op.text.size())
+            {
+                const auto nl = op.text.find('\n', from);
+                const string part = op.text.substr(from,
+                    nl == string::npos ? string::npos : nl - from);
+                if (!part.empty())
+                    runs.emplace_back(part, colour);
+                if (nl == string::npos)
+                    break;
+                runs.emplace_back("\n", -1);
+                from = nl + 1;
+            }
+        }
+    }
+    auto add = [&](int key, string label, bool first_column)
+    {
+        label = trimmed_string(label);
+        if (!key || label.empty())
+            return;
+        for (const auto *list : { &out, &later })
+            for (const auto &c : *list)
+                if (c.first == key)
+                    return;
+        (first_column ? out : later).emplace_back(key, label);
+    };
+    for (size_t i = 0; i + 1 < runs.size(); ++i)
+    {
+        // A key: short, white, at a line start or after a space.
+        const string &k = runs[i].first;
+        if (runs[i].second != WHITE || k.size() != 1)
+            continue;
+        const bool line_start = i == 0 || runs[i - 1].first == "\n";
+        const bool starts = line_start || ends_with(runs[i - 1].first, " ");
+        const int key = _choice_key(k);
+        if (!starts || !key)
+            continue;
+        // Its label: the plain text after it, up to the next key or the
+        // line end, without the ":" or "." between.
+        const string &after = runs[i + 1].first;
+        if (runs[i + 1].second == WHITE || after.empty()
+            || (after[0] != ':' && after[0] != '.' && after[0] != ' '))
+        {
+            continue;
+        }
+        const auto text_at = after.find_first_not_of(":. ");
+        if (text_at == string::npos)
+            continue;
+        string label = after.substr(text_at);
+        // Two columns share a line: the label ends where wide space starts.
+        const auto gap = label.find("   ");
+        if (gap != string::npos)
+            label = label.substr(0, gap);
+        add(key, label, line_start);
+    }
+    out.insert(out.end(), later.begin(), later.end());
+    return out;
+}
+#endif
 
 #ifdef USE_TILE_WEB
 void recv_formatted_scroller_scroll(int line)

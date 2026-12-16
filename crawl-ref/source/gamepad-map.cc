@@ -123,8 +123,15 @@ const binding bindings[] =
     // Other windows.
     { C::popup, LAYER_BASE, B::a,  CK_ENTER, "OK" },
     { C::popup, LAYER_BASE, B::b,  ESCAPE,   "Back" },
+    { C::popup, LAYER_BASE, B::x,  GP_PICK,  "Choose" },
     { C::popup, LAYER_BASE, B::lb, CK_PGUP,  "Page up" },
     { C::popup, LAYER_BASE, B::rb, CK_PGDN,  "Page down" },
+
+    // The title screen. Typing a name needs the keyboard; Y rolls one.
+    { C::title, LAYER_BASE, B::a,  CK_ENTER,    "OK" },
+    { C::title, LAYER_BASE, B::b,  ESCAPE,      "Back" },
+    { C::title, LAYER_BASE, B::x,  GP_KEYBOARD, "Type name" },
+    { C::title, LAYER_BASE, B::y,  '*',         "New name" },
 
     // Typing.
     { C::prompt, LAYER_BASE, B::a, CK_ENTER,    "OK" },
@@ -176,7 +183,7 @@ bool map_has_key(int key)
 
 bool is_special(int key)
 {
-    return key <= GP_INTERACT && key >= GP_PANEL_DROP;
+    return key <= GP_INTERACT && key >= GP_PICK;
 }
 
 int key_for(context ctx, layer lyr, button btn)

@@ -31,6 +31,7 @@
 #include "nearby-danger.h"
 #include "options.h"
 #include "player.h"
+#include "scroller.h"
 #include "state.h"
 #include "terrain.h"
 #include "tilesdl.h"
@@ -94,6 +95,7 @@ struct state_t
     // The open item description and the keys A, X and Y send there.
     const void *item_screen = nullptr;
     bool shift_click = false;   // shift held for a sidebar drop click
+    const void *title_screen = nullptr;
     std::pair<int, std::string> item_button[3]; // A, X, Y; key 0 = none
 } st;
 
@@ -282,6 +284,13 @@ void panel_move(direction dir)
     push_mouse(to, 0);
 }
 
+// Is a text screen with key choices on top (help, for one)?
+bool pick_available()
+{
+    const formatted_scroller *s = formatted_scroller::top_open();
+    return s && !s->key_choices().empty();
+}
+
 int resolve(int key)
 {
     if (!is_special(key))
@@ -359,6 +368,8 @@ int resolve(int key)
     case GP_PANEL_CLICK:
         push_mouse(st.panel_at, SDL_BUTTON_LEFT);
         return 0;
+    case GP_PICK:
+        return pick_available() ? formatted_scroller::PICK_KEY : 0;
     case GP_PANEL_DROP:
         // The inventory drops on shift+click. Hold shift for this click
         // only; handle_event lets go of it when the click's release
@@ -628,6 +639,8 @@ context current_context()
         }
         if (mode == MOUSE_MODE_PROMPT)
             return context::prompt;
+        if (st.title_screen && ui::top_layout().get() == st.title_screen)
+            return context::title;
         return context::popup;
     }
 
@@ -862,7 +875,13 @@ std::string current_legend()
         }
         return out.substr(0, out.size() - 2);
     }
-    return legend(current_context(), current_layer(), false);
+    std::string out = legend(current_context(), current_layer(), false);
+    // X lists a text screen's choices, when it has any.
+    const std::string pick = legend_entry(button::x, "Choose");
+    const auto at = out.find(pick);
+    if (at != std::string::npos && !pick_available())
+        out.erase(at, pick.size() + (at + pick.size() < out.size() ? 2 : 0));
+    return out;
 }
 
 void set_item_actions(const void *screen,
@@ -933,6 +952,11 @@ std::string yesno_text(const std::string &text, bool markup)
             out.replace(at, strlen(yn), buttons);
     }
     return out;
+}
+
+void set_title_screen(const void *popup)
+{
+    st.title_screen = popup;
 }
 
 void open_keyboard()

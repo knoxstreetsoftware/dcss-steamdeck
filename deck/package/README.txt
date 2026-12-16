@@ -15,6 +15,9 @@ They show after Steam restarts.
 Leave the controller layout in Steam on its default (Gamepad).
 The game handles all the buttons itself.
 
+On the title screen: Y for a new random name, X to type one.
+The game fills in your last character's name until you change it.
+
 Controls
 Left stick or d-pad: move and attack. Hold to keep walking;
 it stops when an enemy comes into view.
@@ -57,6 +60,7 @@ In yes/no questions, A picks the highlighted answer.
 When typing (search, travel, notes): A to enter, B to cancel,
 X for the on-screen keyboard.
 When aiming: stick to move the target, A to fire, R1/L1 to switch target.
+In help: X lists the pages to pick from, B goes back to the contents.
 
 The back buttons (L4, L5, R4, R5) do nothing by default. To use them, open
 the controller settings for this game in Steam and map them to any button

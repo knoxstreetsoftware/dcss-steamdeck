@@ -2185,6 +2185,7 @@ static void _show_gamepad_controls()
         { context::menu,      LAYER_BASE, "Menus" },
         { context::multimenu, LAYER_BASE, "Picking several items" },
         { context::prompt,    LAYER_BASE, "Typing" },
+        { context::title,     LAYER_BASE, "Title screen" },
     };
 
     formatted_scroller fs(FS_PREWRAPPED_TEXT);

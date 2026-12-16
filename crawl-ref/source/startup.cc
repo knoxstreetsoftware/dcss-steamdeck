@@ -8,6 +8,9 @@
 #include "startup.h"
 
 #include "deck-update.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+#endif
 
 #include "abyss.h"
 #include "arena.h"
@@ -1075,6 +1078,10 @@ static void _show_startup_menu(newgame_def& ng_choice,
         }
     });
     ON_UNWIND { deck_update::watch(nullptr); };
+#endif
+#ifdef USE_TILE_LOCAL
+    gamepad::set_title_screen(popup.get());
+    ON_UNWIND { gamepad::set_title_screen(nullptr); };
 #endif
     ui::run_layout(std::move(popup), startup_ui->done);
 

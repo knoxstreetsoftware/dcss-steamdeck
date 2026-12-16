@@ -38,6 +38,7 @@ enum class context
     yesno,      // a yes/no question
     more,       // a --more-- prompt
     panel,      // moving a highlight around the sidebar (View on the map)
+    title,      // the title screen: name, game type, saves
     count
 };
 
@@ -69,6 +70,7 @@ enum special_key
     GP_STAIRS_DOWN = -100012, // take the down stairs here, else travel down
     GP_SHOUT       = -100013, // shout, without the orders question
     GP_PANEL_DROP  = -100014, // sidebar: drop the highlighted item
+    GP_PICK        = -100015, // text screen: list its key choices to pick
 };
 
 bool is_special(int key);

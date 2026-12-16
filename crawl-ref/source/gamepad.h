@@ -64,6 +64,10 @@ bool item_key_on_button(int key);
 // for "(A yes, B no)". `markup` colours the buttons. Unchanged otherwise.
 std::string yesno_text(const std::string &text, bool markup);
 
+// The title screen's popup while it shows, else nullptr. Its buttons
+// differ: X types a name, Y rolls a random one.
+void set_title_screen(const void *popup);
+
 // The legend to draw, in formatted-string markup, or "" for none.
 std::string current_legend();
 

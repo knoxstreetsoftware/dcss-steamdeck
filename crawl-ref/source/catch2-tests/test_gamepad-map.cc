@@ -12,7 +12,7 @@ static const context all_contexts[] =
 {
     context::map, context::target, context::levelmap, context::menu,
     context::multimenu, context::popup, context::prompt, context::yesno,
-    context::more, context::panel,
+    context::more, context::panel, context::title,
 };
 
 TEST_CASE("Stick directions", "[gamepad]")

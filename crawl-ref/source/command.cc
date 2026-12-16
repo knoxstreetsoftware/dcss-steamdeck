@@ -19,6 +19,9 @@
 #include "database.h"
 #include "describe.h"
 #include "env.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+#endif
 #include "files.h"
 #include "hints.h"
 #include "initfile.h"
@@ -1400,6 +1403,7 @@ public:
     help_popup(int key) : formatted_scroller(FS_PREWRAPPED_TEXT) {
         set_tag("help");
         process_key(key);
+        start_page = prev_page;
     };
 private:
     maybe_bool process_key(int ch) override
@@ -1422,7 +1426,19 @@ private:
                 if (!crawl_state.game_started)
                     return maybe_bool::maybe;
                 // fallthrough
+#ifdef USE_TILE_LOCAL
+            case CK_ESCAPE:
+                // On a controller, B from a page goes back to the contents.
+                if (gamepad::connected() && start_page == CK_HOME
+                    && prev_page != CK_HOME)
+                {
+                    return process_key(CK_HOME);
+                }
+                return false;
+            case '/': case 'q': case 'v': case '!':
+#else
             case CK_ESCAPE: case '/': case 'q': case 'v': case '!':
+#endif
                 // exit the UI, these help screens are activated outside of
                 // the scroller popup
                 return false;
@@ -1435,6 +1451,10 @@ private:
                     contents = help_text;
                     m_contents_dirty = true;
                     prev_page = page;
+#ifdef USE_TILE_LOCAL
+                    // Only the contents page lists pages to pick.
+                    m_key_choices = page == CK_HOME;
+#endif
                 }
                 scroll = scroll ? (scroll-2)*line_height : 0;
                 set_scroll(scroll);
@@ -1444,6 +1464,7 @@ private:
         return formatted_scroller::process_key(ch);
     };
     int prev_page{0};
+    int start_page{0};
 };
 
 static bool _show_help_special(int key)

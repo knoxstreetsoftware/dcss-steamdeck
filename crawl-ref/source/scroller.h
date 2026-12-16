@@ -46,6 +46,19 @@ public:
 
     const formatted_string& get_contents() { return contents; };
 
+#ifdef USE_TILE_LOCAL
+    // For the controller: the key choices the text offers, read from lines
+    // like "<w>?</w>: List of commands" or "<w>A</w>.  Overview" (a short
+    // white key, then its label). Keys with labels, in order.
+    vector<pair<int, string>> key_choices() const;
+
+    // The scroller on top of the screen, if a scroller is on top.
+    static formatted_scroller *top_open();
+
+    // Sent by the controller to list key_choices() to pick from.
+    static const int PICK_KEY = CK_F12;
+#endif
+
     string highlight;
 
 protected:
@@ -62,6 +75,12 @@ protected:
 
     virtual maybe_bool process_key(int keyin);
     shared_ptr<ui::Scroller> m_scroller;
+#ifdef USE_TILE_LOCAL
+    ui::Popup *m_popup = nullptr;
+    // Set by screens whose keys pick pages (help), so the controller's X
+    // can list them. Off elsewhere: most text names game commands.
+    bool m_key_choices = false;
+#endif
 };
 
 void recv_formatted_scroller_scroll(int line);
