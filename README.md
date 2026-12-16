@@ -11,12 +11,18 @@ sets of commands. Button hints show at the bottom of the screen.
 
 ## Install
 
-1. Download `dcss-deck-<version>-linux-x86_64.tar.gz` from
-   [Releases](https://github.com/knoxstreetsoftware/dcss-steamdeck/releases).
-2. In Desktop Mode, unpack it somewhere, for example `~/Games/dcss-deck`.
-3. Run `install.sh` from the folder.
-4. In Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and
-   click Add.
+1. On the Deck, switch to Desktop Mode and open Konsole.
+2. Paste this and press Enter:
+
+   ```
+   mkdir -p ~/Games && cd ~/Games && curl -L https://github.com/knoxstreetsoftware/dcss-steamdeck/releases/latest/download/dcss-deck-linux-x86_64.tar.gz | tar xz && ./dcss-deck/install.sh
+   ```
+
+3. In Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and
+   click Add Selected Programs.
+4. Back in Gaming Mode, it's in your library under Non-Steam.
+
+To update, run the same command again. Saves are kept.
 
 Leave the controller layout in Steam on its default (Gamepad). The full
 controls are in [deck/package/README.txt](deck/package/README.txt), which

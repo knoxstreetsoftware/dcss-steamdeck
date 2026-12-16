@@ -39,7 +39,10 @@ jobs:
 
       - name: Package
         run: |
-          echo "TARBALL=$(VERSION=${GITHUB_REF_NAME} deck/package.sh)" >> "$GITHUB_ENV"
+          tarball=$(VERSION=${GITHUB_REF_NAME} deck/package.sh)
+          # A copy without the version, for the releases/latest/download link.
+          cp "$tarball" dist/dcss-deck-linux-x86_64.tar.gz
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -50,5 +53,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.TARBALL }}
+          files: |
+            ${{ env.TARBALL }}
+            dist/dcss-deck-linux-x86_64.tar.gz
           body_path: deck/RELEASE.md
