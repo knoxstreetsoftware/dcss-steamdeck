@@ -52,7 +52,8 @@ the controller settings for this game in Steam and map them to any button
 above, such as L2 + A to drink.
 
 Updates: when a newer version is out, the game says so when you start it.
-Run the install command again in Desktop Mode to update. Saves are kept.
+Select "Update to ..." in the Menu (≡) button's list. It downloads while
+you play; restart the game to finish. Saves are kept.
 
 On a monitor or TV, text and tiles are bigger. Restart the game after
 docking or undocking.

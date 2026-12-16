@@ -46,7 +46,7 @@ else
 fi
 
 cp "$here/package/dcss-deck.sh" "$here/package/install.sh" \
-   "$here/package/steam-art.py" "$out/"
+   "$here/package/steam-art.py" "$here/package/update.sh" "$out/"
 cp -r "$here/package/art" "$out/art"
 cp "$here/package/README.txt" "$out/README.txt"
 chmod +x "$out/dcss-deck.sh" "$out/install.sh" "$out/crawl"

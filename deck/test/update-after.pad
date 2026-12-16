@@ -1,0 +1,6 @@
+wait 3000
+tap a
+wait 3000
+shot /out/05-updated.png
+wait 500
+quit

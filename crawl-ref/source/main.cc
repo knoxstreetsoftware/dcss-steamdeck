@@ -737,20 +737,79 @@ static string _first_line(const string &path)
     return ok ? trimmed_string(buf) : "";
 }
 
-// The launcher saves the newest release's tag to latest-release.txt. Say
-// so when it isn't the one running. Builds from source (no VERSION.txt, or
-// a version with a commit hash) are left alone.
-static void _deck_update_notice()
+// The launcher saves the newest release's tag to latest-release.txt. Returns
+// it when it isn't the version running. Builds from source (no VERSION.txt,
+// or a version with a commit hash) never update.
+static string _deck_update_tag()
 {
     const string current = _first_line("VERSION.txt");
     const string latest = _first_line(deck_file_path("latest-release.txt"));
     if (current.empty() || latest.empty() || current == latest
         || current.find("-g") != string::npos)
     {
+        return "";
+    }
+    for (char c : latest)
+        if (!isalnum(c) && c != '.' && c != '-')
+            return "";
+    return latest;
+}
+
+// update.sh writes "downloading TAG", "ready TAG" or "failed TAG".
+static string _deck_update_state(const string &tag)
+{
+    const string status = _first_line(deck_file_path("update-status.txt"));
+    const string::size_type sp = status.find(' ');
+    if (sp == string::npos || status.substr(sp + 1) != tag)
+        return "";
+    return status.substr(0, sp);
+}
+
+static string _deck_update_label(const string &tag)
+{
+    const string state = _deck_update_state(tag);
+    if (state == "downloading")
+        return "Downloading " + tag + "...";
+    if (state == "ready")
+        return "Update ready: restart the game";
+    if (state == "failed")
+        return "Update failed. Select to try again";
+    return "Update to " + tag;
+}
+
+// Starts update.sh in the background. The game keeps running.
+static void _deck_start_update(const string &tag)
+{
+    const string state = _deck_update_state(tag);
+    if (state == "downloading" || state == "ready")
+        return;
+    // The tag is checked to be letters, digits, dots and dashes.
+    const string cmd = "setsid ./update.sh '" + tag + "' > /dev/null 2>&1 &";
+    if (system(cmd.c_str()) != 0)
+        return;
+    // Write the status here too, so the menu shows it straight away.
+    if (FILE *f = fopen_u(deck_file_path("update-status.txt").c_str(), "w"))
+    {
+        fprintf(f, "downloading %s\n", tag.c_str());
+        fclose(f);
+    }
+    mpr("Downloading the update. Keep playing; restart the game when it's "
+        "ready.");
+}
+
+static void _deck_update_notice()
+{
+    const string tag = _deck_update_tag();
+    if (tag.empty())
+        return;
+    if (_deck_update_state(tag) == "ready")
+    {
+        mprf(MSGCH_PLAIN, "<lightcyan>Update %s is ready. Restart the game "
+             "to finish.</lightcyan>", tag.c_str());
         return;
     }
-    mprf(MSGCH_PLAIN, "<lightcyan>Update available: %s. In Desktop Mode, "
-         "run the install command again.</lightcyan>", latest.c_str());
+    mprf(MSGCH_PLAIN, "<lightcyan>Update available: %s. Install it from the "
+         "\u2261 Menu.</lightcyan>", tag.c_str());
 }
 #endif
 
@@ -2218,7 +2277,7 @@ class DeckMenu : public Menu
 {
 public:
     enum extra { EXTRA_NONE, EXTRA_CONTROLS, EXTRA_HINTS, EXTRA_VOLUME,
-                 EXTRA_KEYBOARD };
+                 EXTRA_KEYBOARD, EXTRA_UPDATE };
 
     class DeckEntry : public MenuEntry
     {
@@ -2240,6 +2299,7 @@ public:
 
     command_type cmd = CMD_NO_CMD;
     extra what = EXTRA_NONE;
+    string update_tag;
 
     DeckMenu()
         : Menu(MF_SINGLESELECT | MF_ALLOW_FORMATTING | MF_ARROWS_SELECT
@@ -2253,6 +2313,19 @@ public:
         {
             if (auto e = dynamic_cast<const DeckEntry *>(&item))
             {
+#ifdef STEAM_DECK
+                if (e->what == EXTRA_UPDATE)
+                {
+                    // Stay in the menu and show the download's progress.
+                    _deck_start_update(update_tag);
+                    const_cast<MenuEntry&>(item).text
+                        = _deck_update_label(update_tag);
+                    const int h = hovered();
+                    update_menu(true);
+                    set_hovered(h);
+                    return true;
+                }
+#endif
 #ifdef USE_SOUND
                 if (e->what == EXTRA_VOLUME)
                 {
@@ -2314,6 +2387,11 @@ public:
         add("Look around", CMD_LOOK_AROUND);
 
         section("Game");
+#ifdef STEAM_DECK
+        update_tag = _deck_update_tag();
+        if (!update_tag.empty())
+            add(_deck_update_label(update_tag), CMD_NO_CMD, EXTRA_UPDATE);
+#endif
         add("Controls", CMD_NO_CMD, EXTRA_CONTROLS);
         add(Options.gamepad_hints ? "Hide button hints" : "Show button hints",
             CMD_NO_CMD, EXTRA_HINTS);
