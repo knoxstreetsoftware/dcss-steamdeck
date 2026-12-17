@@ -71,6 +71,7 @@ Select "Update to ..." in the Menu (≡) button's list, or Check for updates
 on the title screen. It downloads while
 you play. When it's done, the entry says "Update ready: select to restart":
 select it to save and restart into the new version. Saves are kept.
+If the new version doesn't start, the next start goes back to the old one.
 
 On a monitor or TV, text and tiles are bigger. Restart the game after
 docking or undocking.

@@ -40,6 +40,11 @@ void watch(std::function<void()> changed);
 // Is the update downloaded and waiting for a restart?
 bool ready(const std::string &tag);
 
+// The game got as far as its title screen, or into a game. After an update
+// the launcher keeps the old version until then, and goes back to it if the
+// new one never gets this far.
+void started();
+
 // Restart through the launcher when the game exits, which swaps in the
 // update. The caller saves and exits.
 void restart_on_exit();

@@ -1068,6 +1068,9 @@ static void _show_startup_menu(newgame_def& ng_choice,
     auto popup = make_shared<ui::Popup>(startup_ui);
 
 #ifdef STEAM_DECK
+    // The game starts. startup_step() says so too, for when this screen is
+    // skipped.
+    deck_update::started();
     // Show the download's progress on the update entry while it runs.
     deck_update::watch([]()
     {
@@ -1216,6 +1219,10 @@ bool startup_step()
         crawl_state.default_startup_name = you.your_name;
 
     _post_init(newchar);
+#ifdef STEAM_DECK
+    // A game is running, also when the title screen was skipped.
+    deck_update::started();
+#endif
 
     return newchar;
 }

@@ -12,7 +12,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "initfile.h"
@@ -77,11 +79,50 @@ std::string available()
     return latest;
 }
 
+// Is update.sh still running? It saves its process id in update.pid.
+static bool _download_running()
+{
+    const std::string pid_text = _first_line(deck_file_path("update.pid"));
+    const int pid = atoi(pid_text.c_str());
+    if (pid <= 0)
+        return false;
+    // The process, if there is one by that id, must be update.sh: ids get
+    // reused after a restart.
+    FILE *f = fopen_u(make_stringf("/proc/%d/cmdline", pid).c_str(), "r");
+    if (!f)
+        return false;
+    char buf[512];
+    const size_t n = fread(buf, 1, sizeof buf, f);
+    fclose(f);
+    // The arguments are separated by NULs.
+    const std::string args(buf, n);
+    return args.find("update.sh") != std::string::npos;
+}
+
+// A download that died (power off, sleep, Steam closing it) leaves
+// "downloading" behind. The grace period covers the moment before update.sh
+// saves its id.
+static bool _download_died(const std::string &path)
+{
+    struct stat info;
+    return !_download_running() && stat(path.c_str(), &info) == 0
+           && time(nullptr) - info.st_mtime > 15;
+}
+
+// The status line, read as the game shows it: a dead download is failed.
+static std::string _status_line()
+{
+    const std::string path = deck_file_path("update-status.txt");
+    const std::string status = _first_line(path);
+    if (starts_with(status, "downloading ") && _download_died(path))
+        return "failed " + status.substr(strlen("downloading "));
+    return status;
+}
+
 std::string state(const std::string &tag)
 {
     // update.sh writes "downloading TAG", "ready TAG" or "failed TAG".
-    const std::string status
-        = _first_line(deck_file_path("update-status.txt"));
+    const std::string status = _status_line();
     const std::string::size_type sp = status.find(' ');
     if (tag.empty() || sp == std::string::npos
         || status.substr(sp + 1) != tag)
@@ -136,8 +177,9 @@ static unsigned int _tick(unsigned int, void *)
 {
     if (!watcher)
         return 0;
-    // The tag doesn't matter here: any change of the status file counts.
-    const std::string now = _first_line(deck_file_path("update-status.txt"));
+    // The tag doesn't matter here: any change of the status counts, also a
+    // download dying.
+    const std::string now = _status_line();
     if (now != watched_state)
     {
         watched_state = now;
@@ -156,11 +198,17 @@ void watch(std::function<void()> changed)
     watcher = changed;
     if (!watcher)
         return;
-    watched_state = _first_line(deck_file_path("update-status.txt"));
+    watched_state = _status_line();
 #ifdef USE_TILE_LOCAL
     if (starts_with(watched_state, "downloading") && wm)
         wm->set_timer(1000, &_tick);
 #endif
+}
+
+void started()
+{
+    // The launcher keeps the old version until this file goes.
+    remove(deck_file_path("update-trial.txt").c_str());
 }
 
 static bool restart_requested = false;

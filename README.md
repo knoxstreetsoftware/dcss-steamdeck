@@ -48,7 +48,8 @@ SteamOS: no Proton, and no controller layout to set up in Steam.
 
 - One command to install. The game adds its library art and icon to Steam.
 - Updates in the game: check from the title screen or the Menu list, and it
-  downloads while you play. Saves are kept.
+  downloads while you play. Saves are kept. If the new version doesn't
+  start, the next start goes back to the old one.
 - Exit Game from Steam saves your game.
 - Opens straight to the title screen, which shows the version.
 
@@ -100,6 +101,7 @@ tarball to a GitHub release.
     deck/test/unit.sh                                  # button layout unit tests
     deck/test/run.sh SCRIPT OUTDIR [crawl args]        # source tree, Steam Runtime + Xvfb
     deck/test/run-package.sh SCRIPT OUTDIR [init.txt]  # dist/ package, bare Arch + Xvfb
+    deck/test/update-rollback.sh OUTDIR                # update swap, rollback, stale download
 
 `run-package.sh` needs the image from `deck/test/arch.Dockerfile`:
 

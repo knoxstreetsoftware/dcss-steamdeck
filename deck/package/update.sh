@@ -1,7 +1,9 @@
 #!/bin/sh
 # Download a release next to this folder, as <folder>.new. dcss-deck.sh swaps
 # it in at the next start. The game runs this from its Menu button's list.
-# Progress goes to ~/.local/share/dcss-deck/update-status.txt.
+# Progress goes to ~/.local/share/dcss-deck/update-status.txt, and this
+# script's process id to update.pid, so the game can tell a download that
+# died (power off, sleep, Steam closing it) from one still running.
 # With --check, only find the newest release's tag and save it to
 # latest-release.txt (the launcher and the game read it).
 # usage: update.sh TAG | update.sh --check
@@ -27,6 +29,7 @@ esac
 status=$data/update-status.txt
 part=$here.part
 mkdir -p "$data"
+echo $$ > "$data/update.pid"
 echo "downloading $tag" > "$status"
 
 url=https://github.com/knoxstreetsoftware/dcss-steamdeck/releases/download
@@ -38,8 +41,10 @@ if rm -rf "$part" && mkdir -p "$part" &&
 then
     rm -rf "$part"
     echo "ready $tag" > "$status"
+    rm -f "$data/update.pid"
     exit 0
 fi
 rm -rf "$part"
 echo "failed $tag" > "$status"
+rm -f "$data/update.pid"
 exit 1
