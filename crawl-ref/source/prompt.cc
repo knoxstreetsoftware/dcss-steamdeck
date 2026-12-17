@@ -218,6 +218,15 @@ int yesno(const char *str, bool allow_lowercase, int default_answer, bool clear_
             pop.set_hovered(2);
         else if (ask_always && default_answer == 'A')
             pop.set_hovered(3);
+#ifdef USE_TILE_LOCAL
+        // A picks the highlighted answer, and with nothing highlighted it
+        // says yes. Start on No, so yes always takes a deliberate move.
+        else if (gamepad::connected())
+        {
+            pop.set_hovered(1); // counted from 0: Yes, No, Always
+            enter_defaults = false;
+        }
+#endif
         else
             enter_defaults = false; // no valid default
 
