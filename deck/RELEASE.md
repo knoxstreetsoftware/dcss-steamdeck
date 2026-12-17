@@ -10,7 +10,8 @@ Then in Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and 
 
 ## What's new
 
-- Title screen: Y gives you a new random name, X opens the keyboard to type one. Before, a controller player kept the name from their first game.
-- Help: on the contents page, X lists every page to pick from. B on a page goes back to the contents.
+- Yes/no questions open on No when you play with a controller, so A can't say yes by accident.
+- If an update fails to start, the game goes back to the version you had the next time you launch it. This starts with the update after deck11.
+- A download that stops partway now shows "Update failed" in the Menu list, so you can try again. Before, it stayed on Downloading.
 
-Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck10" in the Menu list.
+Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck11" in the Menu list.
