@@ -96,6 +96,7 @@ struct state_t
     const void *item_screen = nullptr;
     bool shift_click = false;   // shift held for a sidebar drop click
     const void *title_screen = nullptr;
+    bool waiting_key = false;   // see key_wait
     std::pair<int, std::string> item_button[3]; // A, X, Y; key 0 = none
 } st;
 
@@ -644,6 +645,12 @@ context current_context()
         return context::popup;
     }
 
+    // Waiting for a key outside the command read (it sets
+    // MOUSE_MODE_COMMAND): a message-line question. This comes before the
+    // sidebar, which can ask one (Adjust, on its command tab).
+    if (mode == MOUSE_MODE_NORMAL && st.waiting_key)
+        return context::prompt;
+
     switch (mode)
     {
     case MOUSE_MODE_TARGET:
@@ -957,6 +964,16 @@ std::string yesno_text(const std::string &text, bool markup)
 void set_title_screen(const void *popup)
 {
     st.title_screen = popup;
+}
+
+key_wait::key_wait() : m_prev(st.waiting_key)
+{
+    st.waiting_key = true;
+}
+
+key_wait::~key_wait()
+{
+    st.waiting_key = m_prev;
 }
 
 void open_keyboard()

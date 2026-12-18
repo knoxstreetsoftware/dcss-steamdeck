@@ -39,6 +39,18 @@ int poll_due(unsigned int now);
 // What the screen is doing right now.
 context current_context();
 
+// Held while the game waits for a key. A wait outside the main command read,
+// with no window open, is a question on the message line (a letter, Enter or
+// Escape), so the buttons work as in a text prompt there.
+class key_wait
+{
+public:
+    key_wait();
+    ~key_wait();
+private:
+    bool m_prev;
+};
+
 // The direction the left stick or d-pad points on the map, for the arrows
 // around the player. `moving` is false while the stick is only tilted a
 // little: aiming, not yet stepping. False when there's nothing to show.

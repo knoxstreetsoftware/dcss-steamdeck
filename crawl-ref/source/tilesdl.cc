@@ -652,6 +652,7 @@ static unsigned int _timer_callback(unsigned int ticks, void *param)
 
 int TilesFramework::getch_ck()
 {
+    gamepad::key_wait waiting;
     wm_event event;
     cursor_loc last_redraw_loc = m_cur_loc;
 

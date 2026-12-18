@@ -30,6 +30,10 @@
 #include "transform.h"
 #include "unwind.h"
 #include "xom.h"
+#ifdef USE_TILE_LOCAL
+# include "gamepad.h"
+# include "menu.h"
+#endif
 
 string god_prayer_reaction()
 {
@@ -52,8 +56,43 @@ string god_prayer_reaction()
     return result;
 }
 
+#ifdef USE_TILE_LOCAL
+// The same choice as a menu, for players on a controller: the letters and
+// Enter of the message-line prompt have no buttons. A god's row shows its
+// description; joining is the last row, so A on the first highlight is safe.
+static bool _ecu_worship_menu(const vector<god_type> &gods)
+{
+    while (true)
+    {
+        Menu menu(MF_SINGLESELECT | MF_ARROWS_SELECT | MF_INIT_HOVER
+                  | MF_ALLOW_FORMATTING);
+        menu.set_title(new MenuEntry(
+            "<w>This altar belongs to one of these gods, but you can't tell "
+            "which.</w>", MEL_TITLE));
+        for (size_t i = 0; i < gods.size(); ++i)
+        {
+            menu.add_entry(new MenuEntry("About " + god_name(gods[i]),
+                                         MEL_ITEM, 1, 'a' + i));
+        }
+        menu.add_entry(new MenuEntry("Join the unknown god", MEL_ITEM, 1,
+                                     'Y'));
+        vector<MenuEntry*> sel = menu.show();
+        if (sel.empty() || sel[0]->hotkeys.empty())
+            return false;
+        const int key = sel[0]->hotkeys[0];
+        if (key == 'Y')
+            return true;
+        describe_god(gods[key - 'a']);
+    }
+}
+#endif
+
 static bool _prompt_ecu_worship(const vector<god_type> &gods)
 {
+#ifdef USE_TILE_LOCAL
+    if (gamepad::connected())
+        return _ecu_worship_menu(gods);
+#endif
     vector<string> god_name_list;
     for (size_t i = 0; i < gods.size(); ++i)
     {

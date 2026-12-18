@@ -1,0 +1,55 @@
+# Faded altar with the controller: the list of gods, a description, cancel;
+# B and A on a message-line prompt (Adjust); then join from the list.
+# Run with RC=game.rc.
+wait 3000
+tap a
+wait 3000
+key &
+wait 500
+text wiz
+key enter
+wait 500
+key (
+wait 500
+text altar_ecumenical
+key enter
+wait 500
+key enter
+wait 500
+key <
+wait 800
+shot /out/01-menu.png
+tap a
+wait 800
+shot /out/02-about.png
+tap b
+wait 800
+shot /out/03-back.png
+tap b
+wait 800
+shot /out/04-cancelled.png
+key =
+wait 600
+shot /out/05-adjust.png
+tap b
+wait 600
+shot /out/06-adjust-b.png
+key =
+wait 600
+tap a
+wait 600
+shot /out/07-adjust-a.png
+key <
+wait 800
+tap down
+wait 300
+tap down
+wait 300
+tap down
+wait 300
+shot /out/08-join-row.png
+tap a
+wait 1200
+shot /out/09-joined.png
+wait 300
+quit
