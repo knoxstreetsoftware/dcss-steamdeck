@@ -10,8 +10,7 @@ Then in Steam, go to Games > Add a Non-Steam Game, tick DCSS for Steam Deck and 
 
 ## What's new
 
-- Yes/no questions open on No when you play with a controller, so A can't say yes by accident.
-- If an update fails to start, the game goes back to the version you had the next time you launch it. This starts with the update after deck11.
-- A download that stops partway now shows "Update failed" in the Menu list, so you can try again. Before, it stayed on Downloading.
+- Faded altars: with a controller, praying shows a list of the possible gods. Select one to read about it, or pick Join. Before, the buttons did nothing there and you were stuck.
+- Other questions on the message line (Adjust, waypoints, Gozag's shops) now work with the controller: A for Enter, B to cancel, X for the keyboard.
 
-Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck11" in the Menu list.
+Coming from v0.35.0-deck1? Run the install command once more. From deck2 or later, select "Update to v0.35.0-deck12" in the Menu list.
